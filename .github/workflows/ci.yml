@@ -45,7 +45,7 @@ jobs:
             pyproject.toml
             uv.lock
       - run: uv sync --locked
-      - run: uv run --locked python src/manage.py migrate --check
+      - run: uv run --locked python src/manage.py migrate
       - run: uv run --locked python src/manage.py makemigrations --check --dry-run
       - run: uv run --locked python src/manage.py check
       - run: uv run --locked mypy
