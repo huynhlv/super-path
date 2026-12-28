@@ -33,4 +33,5 @@ urlpatterns = [
     path('api/v1/auth/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/member/', include('su_accounts.urls')),
     path('api/v1/member/imports/', include('su_statements.urls')),
+    path('api/v1/member/projections/', include('su_projections.urls')),
 ]

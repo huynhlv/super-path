@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'su_auth',
     'su_accounts',
     'su_statements',
+    'su_projections',
 ]
 
 MIDDLEWARE = [

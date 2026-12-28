@@ -49,4 +49,4 @@ jobs:
       - run: uv run --locked python src/manage.py makemigrations --check --dry-run
       - run: uv run --locked python src/manage.py check
       - run: uv run --locked mypy
-      - run: uv run --locked python src/manage.py test su_accounts su_statements sucore.tests sucore.test_urls
+      - run: uv run --locked python src/manage.py test su_accounts su_statements su_projections sucore.tests sucore.test_urls

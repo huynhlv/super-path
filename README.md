@@ -29,11 +29,16 @@ src/
 │   └── asgi.py
 ├── su_auth/            # sessions, sign-in limits, cleanup
 ├── su_accounts/        # accounts, confirmed statements, transactions
-└── su_statements/      # statement imports, up to confirmation
-    ├── pdf_text.py     # PDF to text, in a separate time-limited process
-    ├── parser.py       # text to extracted and normalised values
-    ├── validation.py   # what blocks or warns at confirmation
-    ├── services.py     # states, permissions, audit, worker steps
+├── su_statements/      # statement imports, up to confirmation
+│   ├── pdf_text.py     # PDF to text, in a separate time-limited process
+│   ├── parser.py       # text to extracted and normalised values
+│   ├── validation.py   # what blocks or warns at confirmation
+│   ├── services.py     # states, permissions, audit, worker steps
+│   └── tests/
+└── su_projections/     # retirement calculator; stores nothing
+    ├── rules.py        # superannuation rates and caps, reviewed every 1 July
+    ├── calculator.py   # the formula, with no Django or database access
+    ├── services.py     # permissions, starting values, comparison, warnings
     └── tests/
 ```
 
@@ -91,6 +96,43 @@ Any import that is not confirmed can be discarded.
 
 The parser reads text PDFs with one labelled value per line and one transaction per line, like those in `samples/`. It does not read scans. `synthetic-statement-2025-h2.pdf` follows on from the `seed_demo` member and has no issues; `synthetic-statement-2026-h1-unclear.pdf` follows on from that and needs corrections. Recreate them with `uv run python src/su_statements/tests/pdfs.py`.
 
+## Retirement Projections
+
+Estimates for a demonstration with synthetic data, not financial advice.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/member/projections/` | Suggested balance and yearly costs from the member's account, and the rates in use |
+| `POST /api/v1/member/projections/` | Calculate and compare 1 to 3 scenarios; nothing is saved |
+
+```json
+{
+  "member": {
+    "current_age": 40,
+    "current_balance_cents": 12875000,
+    "annual_salary_cents": 10000000,
+    "annual_costs_cents": 122003,
+    "salary_growth_percent": "3.00",
+    "inflation_percent": "2.50"
+  },
+  "scenarios": [
+    {
+      "name": "Current plan",
+      "retirement_age": 67,
+      "employer_rate_percent": "12.00",
+      "salary_sacrifice_cents": 0,
+      "investment_return_percent": "6.00"
+    }
+  ]
+}
+```
+
+- Each scenario returns its final balance, the same in today's dollars, the difference from the first scenario, totals, warnings, and every year. Tax and costs are negative, so each year's opening balance plus its amounts equals its closing balance.
+- The formula and its rounding are described at the top of `calculator.py`. The investment return is meant to be after investment fees and tax on earnings.
+- Not included: the Age Pension, after-tax contributions, tax on contributions above the concessional cap, Division 293 tax, and changes to the rules. Going over the cap in the first year, or retiring before preservation age, returns a warning.
+- `rules.py` holds the 2026-27 rates. Update it every 1 July.
+- Access needs `view_memberaccount` on the member's account.
+
 ## Validation
 
 ```bash
@@ -98,7 +140,7 @@ uv run python src/manage.py migrate --check
 uv run python src/manage.py makemigrations --check --dry-run
 uv run python src/manage.py check
 uv run mypy
-uv run python src/manage.py test su_accounts su_statements sucore.tests sucore.test_urls
+uv run python src/manage.py test su_accounts su_statements su_projections sucore.tests sucore.test_urls
 ```
 
 ## Security Conventions

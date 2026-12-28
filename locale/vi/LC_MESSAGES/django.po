@@ -190,3 +190,26 @@ msgstr "Số dư không được âm."
 
 msgid "The period must end after it starts."
 msgstr "Kỳ sao kê phải kết thúc sau khi bắt đầu."
+
+#, python-format
+msgid "Before-tax contributions are above the %(year)s concessional cap of $%(cap)s. The extra tax is not included, so this result is too high."
+msgstr "Khoản đóng góp trước thuế vượt hạn mức ưu đãi %(year)s là $%(cap)s. Phần thuế tăng thêm chưa được tính, nên kết quả này cao hơn thực tế."
+
+#, python-format
+msgid "Superannuation can generally not be accessed before age %(age)s."
+msgstr "Thông thường không thể rút tiền hưu trí trước tuổi %(age)s."
+
+msgid "Enter an amount from $0 to ${limit}."
+msgstr "Hãy nhập số tiền từ $0 đến ${limit}."
+
+msgid "Enter a percentage from 0 to {limit}, with up to 2 decimal places."
+msgstr "Hãy nhập tỷ lệ phần trăm từ 0 đến {limit}, tối đa 2 chữ số thập phân."
+
+msgid "Enter a whole number from {low} to {high}."
+msgstr "Hãy nhập số nguyên từ {low} đến {high}."
+
+msgid "Enter a name of up to 40 characters."
+msgstr "Hãy nhập tên tối đa 40 ký tự."
+
+msgid "Retirement age must be above the current age."
+msgstr "Tuổi nghỉ hưu phải lớn hơn tuổi hiện tại."
