@@ -1,9 +1,17 @@
 import Link from 'next/link'
+import { LoadError } from '@/features/dashboard/components/LoadError'
+import { listImports } from '../server/api'
 import type { ImportSummary } from '../types'
 import { ImportStatusBadge } from './ImportStatusBadge'
 
-export async function ImportList({ imports }: { imports: ImportSummary[] }) {
+export async function ImportList() {
   const { t, formatDateTime } = await getI18n()
+  const result = await listImports()
+  if (!result.ok) {
+    return (
+      <LoadError message={result.detail ?? t('Unable to load your statements.')} />
+    )
+  }
 
   const columns: SuDataTableColumn<ImportSummary>[] = [
     {
@@ -38,16 +46,13 @@ export async function ImportList({ imports }: { imports: ImportSummary[] }) {
   ]
 
   return (
-    <section className="space-y-4">
-      <SuPageHeader as="h2" title={t('Your imports')} />
-      <SuDataTable
-        caption={t('Your imports')}
-        columns={columns}
-        data={imports}
-        getRowKey={(item) => item.public_id}
-        emptyTitle={t('No statements imported yet')}
-        emptyDescription={t('Upload a statement PDF to get started.')}
-      />
-    </section>
+    <SuDataTable
+      caption={t('Your imports')}
+      columns={columns}
+      data={result.data}
+      getRowKey={(item) => item.public_id}
+      emptyTitle={t('No statements imported yet')}
+      emptyDescription={t('Upload a statement PDF to get started.')}
+    />
   )
 }

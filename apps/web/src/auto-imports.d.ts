@@ -35,10 +35,12 @@ declare global {
   const SelectSeparator: typeof import('@superpath/ui').SelectSeparator
   const SelectTrigger: typeof import('@superpath/ui').SelectTrigger
   const SelectValue: typeof import('@superpath/ui').SelectValue
+  const Skeleton: typeof import('@superpath/ui').Skeleton
   const SuAlert: typeof import('@superpath/ui').SuAlert
   const SuBrandMark: typeof import('@superpath/ui').SuBrandMark
   const SuDataTable: typeof import('@superpath/ui').SuDataTable
   const SuEmptyState: typeof import('@superpath/ui').SuEmptyState
+  const SuLoading: typeof import('@superpath/ui').SuLoading
   const SuPageHeader: typeof import('@superpath/ui').SuPageHeader
   const SuStatCard: typeof import('@superpath/ui').SuStatCard
   const Table: typeof import('@superpath/ui').Table

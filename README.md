@@ -55,6 +55,16 @@ Concurrent renewals are shared in memory (`src/features/auth/server/refresh-once
 
 Session cookies are `Secure` in production builds, so deployments need HTTPS.
 
+## Calling the API
+
+Every call runs on the Next.js server, in three layers:
+
+1. `src/lib/api-client.ts`: the only `fetch`. Adds the base URL, timeout, language and JSON handling.
+2. `src/features/auth/server/member-api.ts`: calls the API as the signed-in member. It reads the access token itself, sends ended sessions to the login page, and returns other failures as results.
+3. `src/features/<name>/api.ts` or `server/api.ts`: one function per endpoint. Reads are wrapped in React's `cache`, so any component can call them without a second request.
+
+Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `SuLoading` fallback, so sections load in parallel and fail separately. Never pass the access token to a component. Change data through server actions.
+
 ## Statement Imports
 
 `/imports` uploads a statement PDF and lists earlier ones. `/imports/<id>` follows one import: it polls while the API's import worker reads the file, then shows the review form, and finally the confirmed values. The worker must be running (see the backend README).

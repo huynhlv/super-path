@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
-import { getAccessToken } from '@/features/auth/server/access'
+import { notFound } from 'next/navigation'
 import { LoadError } from '@/features/dashboard/components/LoadError'
 import { ConfirmedValues } from '@/features/imports/components/ConfirmedValues'
 import { ImportActions } from '@/features/imports/components/ImportActions'
@@ -36,17 +35,13 @@ async function ImportBody({ item }: { item: ImportDetail }) {
 }
 
 export default async function ImportPage({ params }: PageProps<'/imports/[id]'>) {
-  const { t, locale, formatDateTime } = await getI18n()
-  const accessToken = await getAccessToken()
-  const result = accessToken
-    ? await getImport(accessToken, locale, (await params).id)
-    : null
-
-  if (result && !result.ok) {
-    if (result.status === 401) redirect('/login?expired')
+  const { t, formatDateTime } = await getI18n()
+  // Not streamed, so that an unknown import is answered with a real 404.
+  const result = await getImport((await params).id)
+  if (!result.ok) {
     if (result.status === 404) notFound()
+    return <LoadError message={t('Unable to load this import.')} />
   }
-  if (!result?.ok) return <LoadError message={t('Unable to load this import.')} />
 
   const item = result.data
   return (

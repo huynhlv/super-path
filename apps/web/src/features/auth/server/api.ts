@@ -1,5 +1,5 @@
 import 'server-only'
-import { API_BASE_URL, API_TIMEOUT_MS } from '@/lib/api-config'
+import { apiFetch } from '@/lib/api-client'
 
 const TRUSTED_ORIGIN = process.env.API_TRUSTED_ORIGIN || 'http://localhost:5173'
 
@@ -23,17 +23,14 @@ function post(
   path: string,
   { refresh, json, locale }: { refresh?: string; json?: unknown; locale?: Locale },
 ) {
-  return fetch(`${API_BASE_URL}${path}`, {
+  return apiFetch(path, {
     method: 'POST',
-    cache: 'no-store',
-    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+    json,
+    locale,
     headers: {
       Origin: TRUSTED_ORIGIN,
       ...(refresh && { Cookie: `${API_REFRESH_COOKIE}=${refresh}` }),
-      ...(json !== undefined && { 'Content-Type': 'application/json' }),
-      ...(locale && { 'Accept-Language': locale }),
     },
-    body: json === undefined ? undefined : JSON.stringify(json),
   })
 }
 

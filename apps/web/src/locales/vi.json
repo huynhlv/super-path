@@ -113,5 +113,9 @@
   "Everything is ready to be added to your account.": "Mọi thứ đã sẵn sàng để thêm vào tài khoản của bạn.",
   "Resolve the points above before confirming.": "Hãy xử lý các điểm trên trước khi xác nhận.",
   "Save corrections": "Lưu chỉnh sửa",
-  "Confirm import": "Xác nhận nhập"
+  "Confirm import": "Xác nhận nhập",
+  "Unable to load your transactions.": "Không thể tải giao dịch của bạn.",
+  "Loading your account…": "Đang tải tài khoản của bạn…",
+  "Loading your transactions…": "Đang tải giao dịch của bạn…",
+  "Loading your statements…": "Đang tải danh sách sao kê của bạn…"
 }
