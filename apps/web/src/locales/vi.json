@@ -232,5 +232,9 @@
   "Filter by status": "Lọc theo trạng thái",
   "Every step of every import, newest first. Entries cannot be changed.": "Mọi bước của mọi lần nhập, mới nhất trước. Không thể thay đổi các mục này.",
   "Back to all imports": "Quay lại tất cả lần nhập",
-  "Import {{id}}": "Lần nhập {{id}}"
+  "Import {{id}}": "Lần nhập {{id}}",
+  "A demonstration superannuation member platform with synthetic data. Not financial advice.": "Nền tảng minh họa cho thành viên quỹ hưu trí, dùng dữ liệu mô phỏng. Không phải tư vấn tài chính.",
+  "Review a statement": "Xem lại sao kê",
+  "Import details": "Chi tiết lần nhập",
+  "Skip to content": "Chuyển đến nội dung"
 }

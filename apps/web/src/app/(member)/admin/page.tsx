@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { AdminImportList } from '@/features/admin/components/AdminImportList'
 import { OverviewSection } from '@/features/admin/components/OverviewSection'
 import { readPage, readView, VIEWS } from '@/features/admin/constants'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return { title: t('Statement imports') }
+}
 
 export default async function AdminPage({ searchParams }: PageProps<'/admin'>) {
   const [{ t }, query] = await Promise.all([getI18n(), searchParams])

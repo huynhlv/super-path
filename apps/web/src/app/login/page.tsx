@@ -1,5 +1,11 @@
+import type { Metadata } from 'next'
 import { LanguageSelect } from '@/features/auth/components/LanguageSelect'
 import { LoginForm } from '@/features/auth/components/LoginForm'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return { title: t('Sign in') }
+}
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const { t } = await getI18n()

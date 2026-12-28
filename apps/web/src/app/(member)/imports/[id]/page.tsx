@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { LoadError } from '@/features/dashboard/components/LoadError'
@@ -32,6 +33,11 @@ async function ImportBody({ item }: { item: ImportDetail }) {
         <SuAlert message={t('This import was discarded and its PDF was deleted.')} />
       )
   }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return { title: t('Review a statement') }
 }
 
 export default async function ImportPage({ params }: PageProps<'/imports/[id]'>) {

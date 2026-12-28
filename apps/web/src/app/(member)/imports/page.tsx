@@ -1,6 +1,12 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { ImportList } from '@/features/imports/components/ImportList'
 import { UploadForm } from '@/features/imports/components/UploadForm'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return { title: t('Statements') }
+}
 
 export default async function ImportsPage() {
   const { t } = await getI18n()

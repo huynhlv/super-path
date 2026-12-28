@@ -3,9 +3,15 @@ import type { ReactNode } from 'react'
 import { LocaleProvider } from '@/lib/i18n-client'
 import './globals.css'
 
-export const metadata: Metadata = {
-  title: 'SuperPath',
-  icons: '/favicon.svg',
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return {
+    title: { default: 'SuperPath', template: '%s | SuperPath' },
+    description: t(
+      'A demonstration superannuation member platform with synthetic data. Not financial advice.',
+    ),
+    icons: '/favicon.svg',
+  }
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

@@ -2,6 +2,10 @@
 
 Next.js member app for SuperPath. The Next.js server handles sign-in and is the only thing that talks to the API.
 
+[Demo script](docs/demo.md) · [Known limitations](docs/known-limitations.md)
+
+![The account page](docs/screenshots/dashboard.png)
+
 ## Structure
 
 - `apps/web`: Next.js App Router application.

@@ -1,5 +1,11 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { CalculatorSection } from '@/features/calculator/components/CalculatorSection'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n()
+  return { title: t('Retirement calculator') }
+}
 
 export default async function CalculatorPage() {
   const { t } = await getI18n()
