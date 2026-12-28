@@ -8,6 +8,7 @@ from guardian.shortcuts import assign_perm
 from .models import MemberAccount, Transaction
 
 VIEW_ACCOUNT = 'accounts.view_memberaccount'
+CHANGE_ACCOUNT = 'accounts.change_memberaccount'
 
 TOTAL_CATEGORIES = {
     'employer_contributions_cents': Transaction.Category.EMPLOYER_CONTRIBUTION,
@@ -24,23 +25,28 @@ class InvalidTransactionFilter(ValueError):
 
 def grant_owner_access(account: MemberAccount) -> None:
     assign_perm(VIEW_ACCOUNT, account.user, account)
+    assign_perm(CHANGE_ACCOUNT, account.user, account)
 
 
-def get_member_account(user: User) -> MemberAccount | None:
+def get_member_account(user: User, permission: str = VIEW_ACCOUNT) -> MemberAccount | None:
     """The user's own account, or None. Owning it is not enough: the ACL must
     allow it too, so access can be withdrawn without deleting the account."""
     account = MemberAccount.objects.filter(user=user).first()
-    if account is not None and not user.has_perm(VIEW_ACCOUNT, account):
+    if account is not None and not user.has_perm(permission, account):
         raise PermissionDenied
     return account
 
 
 def get_account_totals(account: MemberAccount) -> dict[str, int]:
+    """Totals for the account's current statement period, which the balances
+    also describe. Imports add transactions for other periods."""
     aggregates = {
         field: Sum('amount_cents', filter=Q(category=category))
         for field, category in TOTAL_CATEGORIES.items()
     }
-    totals = account.transactions.aggregate(**aggregates)
+    totals = account.transactions.filter(
+        date__range=(account.statement_period_start, account.statement_period_end),
+    ).aggregate(**aggregates)
     return {field: totals[field] or 0 for field in TOTAL_CATEGORIES}
 
 

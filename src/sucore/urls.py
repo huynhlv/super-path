@@ -32,4 +32,5 @@ urlpatterns = [
     path('api/v1/auth/token/refresh/', RefreshView.as_view(), name='token_refresh'),
     path('api/v1/auth/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/member/', include('su_accounts.urls')),
+    path('api/v1/member/imports/', include('su_statements.urls')),
 ]

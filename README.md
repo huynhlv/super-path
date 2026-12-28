@@ -28,16 +28,16 @@ src/
 │   ├── wsgi.py
 │   └── asgi.py
 ├── su_auth/            # sessions, sign-in limits, cleanup
-└── su_accounts/
-    ├── migrations/
-    ├── management/
-    ├── models.py
-    ├── serializers.py
-    ├── views.py
-    └── urls.py
+├── su_accounts/        # accounts, confirmed statements, transactions
+└── su_statements/      # statement imports, up to confirmation
+    ├── pdf_text.py     # PDF to text, in a separate time-limited process
+    ├── parser.py       # text to extracted and normalised values
+    ├── validation.py   # what blocks or warns at confirmation
+    ├── services.py     # states, permissions, audit, worker steps
+    └── tests/
 ```
 
-`sucore` owns project configuration and shared infrastructure. `su_accounts` owns account and transaction domain behavior. Run Django commands through `src/manage.py`.
+`sucore` owns project configuration and shared infrastructure. `su_accounts` owns account and transaction domain behavior. `su_statements` owns imports and writes to the account only when a member confirms one. Run Django commands through `src/manage.py`.
 
 ## Local Development
 
@@ -50,17 +50,55 @@ uv run python src/manage.py seed_demo
 uv run python src/manage.py runserver
 ```
 
+Uploads stay queued until the import worker runs. Start it in a second terminal:
+
+```bash
+uv run python src/manage.py process_imports
+```
+
 PostgreSQL is required. Django and Docker Compose both read `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` from `.env`; Django also reads `POSTGRES_HOST` and `POSTGRES_PORT`. The example credentials are for local development only. CI reads its database credentials from the `CI_POSTGRES_DB`, `CI_POSTGRES_USER`, and `CI_POSTGRES_PASSWORD` GitHub Actions secrets.
 
 The baseline health endpoint is `GET /api/v1/health/`.
+
+## Statement Imports
+
+```text
+queued -> processing -> review_required -> confirmed
+              |
+              v
+           failed -> queued (retry)
+```
+
+Any import that is not confirmed can be discarded.
+
+| Endpoint under `/api/v1/member/imports/` | Purpose |
+|---|---|
+| `GET` | List the member's imports, without discarded ones |
+| `POST` (multipart, `file`) | Upload a PDF; returns the queued import |
+| `GET {public_id}/` | Status, extracted, normalised and reviewed values, issues, history |
+| `PUT {public_id}/review/` | Save corrections: `{"revision", "values"}` |
+| `POST {public_id}/confirm/` | Confirm: `{"revision", "acknowledged_warnings"}` |
+| `POST {public_id}/retry/` | Queue a failed import again |
+| `POST {public_id}/discard/` | Give up; deletes the PDF, keeps the history |
+
+- `public_id` is a Hashid. Money is integer cents, signed by its effect on the balance, so fees and insurance premiums are normally negative.
+- Four representations are kept apart: `raw_text`, `extracted_values` (as printed, with confidence and warnings), `normalised_values`, and the confirmed `Statement` row. `reviewed_values` is the member's working copy. Extraction is written once.
+- Each issue has a `severity`. An `error` blocks confirmation. A `warning` must be acknowledged by its `key`. `revision` ties both to the values the member saw; an outdated one returns `409`.
+- Confirmation is one transaction. It adds the transactions, and replaces the account's balances and period only if the statement is newer. A period the account already has data for is refused.
+- Access follows the member's account: reading needs `view_memberaccount`, everything else `change_memberaccount`.
+- PDFs are stored under `STATEMENT_STORAGE_DIR` (default `media/statements`), are never served, and must be reachable by both the API and the worker. Limits (5 MB, 40 pages, 30 seconds) are in the settings.
+- `process_imports` uses PostgreSQL as its queue, so several can run at once. An import held for over 5 minutes is marked failed and can be retried.
+
+The parser reads text PDFs with one labelled value per line and one transaction per line, like those in `samples/`. It does not read scans. `synthetic-statement-2025-h2.pdf` follows on from the `seed_demo` member and has no issues; `synthetic-statement-2026-h1-unclear.pdf` follows on from that and needs corrections. Recreate them with `uv run python src/su_statements/tests/pdfs.py`.
 
 ## Validation
 
 ```bash
 uv run python src/manage.py migrate --check
+uv run python src/manage.py makemigrations --check --dry-run
 uv run python src/manage.py check
 uv run mypy
-uv run python src/manage.py test su_accounts sucore.tests sucore.test_urls
+uv run python src/manage.py test su_accounts su_statements sucore.tests sucore.test_urls
 ```
 
 ## Security Conventions
@@ -73,7 +111,7 @@ uv run python src/manage.py test su_accounts sucore.tests sucore.test_urls
 - Session checks are cached in Redis (`REDIS_URL`) for 60 seconds, and logout updates the cache at once. If Redis is down, checks go to PostgreSQL; if it fails during a logout, a cached session can stay valid for up to 60 seconds
 - Reusing an already rotated refresh token more than 10 seconds later revokes the session
 - 10 failed sign-ins for a username within 15 minutes return `429` with `Retry-After`. The limit is per username because the web app's server makes every request, so all members share its IP address
-- Members need the `view_memberaccount` object permission on their account. It is granted when the account is created
+- Members need the `view_memberaccount` object permission on their account, and `change_memberaccount` to import statements. Both are granted when the account is created
 - Schedule `uv run python src/manage.py flush_auth_state` daily to delete expired tokens, sessions, and sign-in attempts
 - The cookie is `Secure` except under development settings, so deployments need HTTPS and a web app on the same site as the API
 - Hashids for public API resource identifiers

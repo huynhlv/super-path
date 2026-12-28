@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'guardian',
     'su_auth',
     'su_accounts',
+    'su_statements',
 ]
 
 MIDDLEWARE = [
@@ -163,6 +164,29 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    # Uploaded statements. Never serve this folder. The API and the import
+    # worker must both be able to reach it.
+    'statements': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'OPTIONS': {
+            'location': env('STATEMENT_STORAGE_DIR', default=str(BASE_DIR / 'media' / 'statements')),
+            'base_url': None,
+            'file_permissions_mode': 0o600,
+            'directory_permissions_mode': 0o700,
+        },
+    },
+}
+
+STATEMENT_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+STATEMENT_MAX_PAGES = 40
+STATEMENT_EXTRACTION_TIMEOUT_SECONDS = 30
+# A worker that has held an import for longer than this is presumed dead. Keep
+# it well above the extraction timeout.
+STATEMENT_STALE_AFTER = timedelta(minutes=5)
 
 CORS_ALLOWED_ORIGINS = env.list(
     'CORS_ALLOWED_ORIGINS',

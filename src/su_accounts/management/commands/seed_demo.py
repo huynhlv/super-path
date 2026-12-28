@@ -34,6 +34,10 @@ class Command(BaseCommand):
             },
         )
         grant_owner_access(account)
+        for item in account.statement_imports.all():
+            item.file.delete(save=False)
+            item.delete()
+        account.statements.all().delete()
         account.transactions.all().delete()
 
         transactions = [
