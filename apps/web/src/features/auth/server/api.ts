@@ -68,7 +68,8 @@ export async function login(
 ): Promise<LoginResult> {
   const response = await post('/auth/token/', { json: { username, password }, locale })
   if (response.ok) return { ok: true, tokens: await readTokens(response) }
-  if (response.status !== 400 && response.status !== 401) {
+  // 429: too many failed attempts. Like 400 and 401, its message is for the member.
+  if (![400, 401, 429].includes(response.status)) {
     throw new Error(`Login failed (${response.status})`)
   }
   const body = (await response.json().catch(() => ({}))) as { detail?: string }

@@ -110,6 +110,11 @@ test('login separates rejected credentials from an API failure', async () => {
   )
   await expect(login('a', 'b', 'en')).resolves.toEqual({ ok: false, message: 'No match' })
 
+  fetchMock.mockResolvedValueOnce(
+    new Response(JSON.stringify({ detail: 'Too many' }), { status: 429 }),
+  )
+  await expect(login('a', 'b', 'en')).resolves.toEqual({ ok: false, message: 'Too many' })
+
   fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
   await expect(login('a', 'b', 'en')).rejects.toThrow('503')
 })
