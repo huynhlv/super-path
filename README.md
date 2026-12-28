@@ -20,7 +20,7 @@ cp apps/web/.env.example apps/web/.env
 pnpm dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3003`.
 
 | Variable | Purpose |
 |---|---|
