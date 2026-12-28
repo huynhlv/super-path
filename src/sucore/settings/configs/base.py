@@ -15,6 +15,8 @@ from pathlib import Path
 
 import environ
 from django.utils.translation import gettext_lazy as _
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parents[4]
@@ -50,6 +52,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
     'guardian',
+    'su_auth',
     'su_accounts',
 ]
 
@@ -96,6 +99,21 @@ DATABASES = {
         'PASSWORD': env('POSTGRES_PASSWORD'),
         'HOST': env('POSTGRES_HOST', default='localhost'),
         'PORT': env('POSTGRES_PORT', default='5432'),
+    },
+}
+
+
+# Django falls back to Postgres when Redis is unavailable, so fail fast.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': env('REDIS_URL', default='redis://127.0.0.1:6379/0'),
+        'KEY_PREFIX': 'superpath',
+        'OPTIONS': {
+            'socket_connect_timeout': 0.25,
+            'socket_timeout': 0.25,
+            'retry': Retry(NoBackoff(), 1),
+        },
     },
 }
 
@@ -155,10 +173,21 @@ CORS_ALLOW_CREDENTIALS = True
 AUTH_REFRESH_COOKIE_NAME = 'superpath_refresh'
 AUTH_REFRESH_COOKIE_PATH = '/api/v1/auth/'
 AUTH_REFRESH_COOKIE_SECURE = True
+# Repeating a refresh token later than this counts as theft and ends the session.
+AUTH_REFRESH_REUSE_GRACE = timedelta(seconds=10)
+
+# How long an active session is trusted without asking Postgres. Logout updates
+# the cache at once, so this only matters if Redis fails during a logout or a
+# session row is changed by hand.
+AUTH_SESSION_CACHE_SECONDS = 60
+
+# Failed sign-ins allowed per username within the window.
+AUTH_LOGIN_ATTEMPT_LIMIT = 10
+AUTH_LOGIN_ATTEMPT_WINDOW = timedelta(minutes=15)
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'su_auth.authentication.SessionJWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',

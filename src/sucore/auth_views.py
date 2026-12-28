@@ -4,18 +4,15 @@ Only the short-lived access token is returned in a response body. The refresh
 token is never readable by JavaScript.
 """
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from rest_framework_simplejwt.serializers import (
-    TokenObtainPairSerializer,
-    TokenRefreshSerializer,
-)
 from rest_framework_simplejwt.settings import api_settings
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenViewBase
+
+from su_auth.serializers import LoginSerializer
+from su_auth.services import end_session, rotate_session
 
 
 def check_origin(request, *, required):
@@ -47,7 +44,7 @@ def token_response(tokens):
 
 
 class LoginView(TokenViewBase):
-    serializer_class = TokenObtainPairSerializer
+    serializer_class = LoginSerializer
 
     def post(self, request, *args, **kwargs):
         check_origin(request, required=False)
@@ -57,34 +54,29 @@ class LoginView(TokenViewBase):
 
 
 class RefreshView(TokenViewBase):
-    serializer_class = TokenRefreshSerializer
-
     def post(self, request, *args, **kwargs):
         check_origin(request, required=True)
         token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
         if not token:
             raise InvalidToken()
-        serializer = self.get_serializer(data={'refresh': token})
         try:
-            serializer.is_valid(raise_exception=True)
-        except (TokenError, get_user_model().DoesNotExist) as exc:
+            tokens = rotate_session(token)
+        except TokenError as exc:
             # The cookie is left alone: another tab may just have rotated it.
             raise InvalidToken() from exc
-        return token_response(serializer.validated_data)
+        return token_response(tokens)
 
 
 class LogoutView(TokenViewBase):
-    """Revoke the refresh token. The cookie itself is the credential, so this
-    works after the access token has expired, and is safe to repeat."""
+    """Revoke the session, and so every token issued from it. The cookie itself
+    is the credential, so this works after the access token has expired, and is
+    safe to repeat."""
 
     def post(self, request, *args, **kwargs):
         check_origin(request, required=True)
         token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
         if token:
-            try:
-                RefreshToken(token).blacklist()
-            except TokenError:
-                pass  # Already expired or revoked.
+            end_session(token)
         response = Response(status=204)
         response.delete_cookie(
             settings.AUTH_REFRESH_COOKIE_NAME,

@@ -10,5 +10,12 @@ services:
     volumes:
       - superpath_postgres:/var/lib/postgresql/data
 
+  # A cache only, so nothing is written to disk.
+  redis:
+    image: redis:8
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+
 volumes:
   superpath_postgres:

@@ -47,3 +47,7 @@ msgstr "Phí bảo hiểm"
 
 msgid "Untrusted request origin."
 msgstr "Nguồn yêu cầu không đáng tin cậy."
+
+#: src/su_auth/services.py
+msgid "Too many sign-in attempts. Please try again later."
+msgstr "Quá nhiều lần đăng nhập. Vui lòng thử lại sau."
