@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation'
+import { getMe } from '@/features/auth/server/me'
 import { getAccount } from '../api'
 import { AccountSummary } from './AccountSummary'
 import { LoadError } from './LoadError'
@@ -18,6 +20,9 @@ export async function AccountSection() {
   if (result.status !== 404) {
     return <LoadError message={t('Unable to load your account.')} />
   }
+  // Administrators sign in here too, but have no account of their own.
+  const me = await getMe()
+  if (me.ok && me.data.can_monitor_imports) redirect('/admin')
   return (
     <SuEmptyState
       headingLevel="h1"

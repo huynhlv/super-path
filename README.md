@@ -73,6 +73,12 @@ Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `
 - The API decides what blocks confirmation. The form shows its issues, which always describe the last saved values, so edits must be saved before confirming.
 - Server actions accept 6 MB (`next.config.ts`) to fit the API's 5 MB file limit.
 
+## Administration
+
+`/admin` shows imports by status, why they failed, and a filtered list; `/admin/imports/<id>` helps to diagnose one import; `/admin/audit` lists every audit event. The API returns no names, file names or statement values, so these pages cannot show them.
+
+`features/auth/server/me.ts` reads the user's role. It only decides which links appear: the API refuses requests without the right permission, and `AdminError` explains it. Administrators without an account of their own are sent from `/` to `/admin`.
+
 ## Retirement Calculator
 
 `/calculator` starts from the member's balance and costs, sends the form to the API, and compares up to three scenarios. Nothing is saved.
