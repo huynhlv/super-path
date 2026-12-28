@@ -1,10 +1,14 @@
 from datetime import date
+from importlib import import_module
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from guardian.shortcuts import remove_perm
 from rest_framework.test import APIClient
 
 from .models import MemberAccount, Transaction
+from .services import VIEW_ACCOUNT
 
 
 class MemberAccountApiTests(TestCase):
@@ -96,3 +100,17 @@ class MemberAccountApiTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()['detail'], 'Không có tài khoản thành viên khả dụng.')
+
+    def test_member_without_the_object_permission_is_forbidden(self):
+        remove_perm(VIEW_ACCOUNT, self.user, self.account)
+
+        for path in ('account', 'transactions'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(f'/api/v1/member/{path}/').status_code, 403)
+
+    def test_migration_grants_access_to_existing_members(self):
+        remove_perm(VIEW_ACCOUNT, self.user, self.account)
+
+        import_module('su_accounts.migrations.0002_grant_owner_access').grant_owner_access(apps, None)
+
+        self.assertEqual(self.client.get('/api/v1/member/account/').status_code, 200)

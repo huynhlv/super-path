@@ -5,3 +5,6 @@ class SuAccountsConfig(AppConfig):
     name = 'su_accounts'
     label = 'accounts'
     verbose_name = 'SuperPath Accounts'
+
+    def ready(self):
+        from . import signals  # noqa: F401
