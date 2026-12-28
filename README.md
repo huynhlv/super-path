@@ -1,0 +1,65 @@
+# SuperPath Frontend
+
+Next.js member app for SuperPath. The Next.js server handles sign-in and is the only thing that talks to the API.
+
+## Structure
+
+- `apps/web`: Next.js App Router application.
+  - `src/features/<name>`: everything that belongs to one feature: components, API calls, business types and constants. `features/auth/server` holds the server-side session code.
+  - `src/lib`: technical helpers with no business knowledge, such as language and API configuration.
+  - `src/types`: basic types shared by features.
+- `packages/ui`: Shadcn primitives and composed SuperPath `Su*` components.
+
+## Local Development
+
+The SuperPath API must be running on `http://localhost:8000`.
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env
+pnpm dev
+```
+
+Open `http://localhost:3000`.
+
+| Variable | Purpose |
+|---|---|
+| `API_BASE_URL` | Address of the API, as reached from the Next.js server |
+| `API_TRUSTED_ORIGIN` | Origin the server presents to the API; must be listed in the API's `CORS_ALLOWED_ORIGINS` |
+
+Both are server-only. Never give them a `NEXT_PUBLIC_` prefix.
+
+## Auto-Imports
+
+UI components and language helpers (`useI18n`, `getI18n`) need no import in `apps/web/src`:
+
+```tsx
+export function SaveButton() {
+  const { t } = useI18n()
+  return <Button>{t('Sign in')}</Button>
+}
+```
+
+They are listed in `apps/web/src/auto-imports.d.ts`; add a line there to make another general-purpose name available. Business types and constants are imported explicitly from the feature that owns them. `auto-import-loader.mjs` adds the real import to each file at build time. Use `useI18n` in client components and `getI18n` in server code.
+
+Vitest does not run this loader, so files that tests load need explicit imports.
+
+## Sessions
+
+1. The login form calls a server action, which signs in to the API and stores both tokens in `HttpOnly` cookies on the Next.js origin. No token reaches browser JavaScript.
+2. `src/proxy.ts` runs before each page. When the access cookie has expired, it renews the session, because Server Components cannot set cookies. It also redirects between `/` and `/login`.
+3. Pages load data on the server with the access token. The API authorizes every request; the proxy is not a security boundary.
+4. Sign-out revokes the refresh token on the API before clearing the cookies. If the API is unavailable, the user stays signed in and sees an error.
+
+Concurrent renewals are shared in memory (`src/features/auth/server/refresh-once.ts`). To run several server instances, use sticky sessions or a shared store.
+
+Session cookies are `Secure` in production builds, so deployments need HTTPS.
+
+## Validation
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```

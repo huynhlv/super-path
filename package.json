@@ -1,0 +1,16 @@
+{
+  "name": "super-path-fe-workspace",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev": "nx dev @superpath/web",
+    "build": "nx run-many -t build",
+    "start": "pnpm --filter @superpath/web start",
+    "typecheck": "nx run-many -t typecheck",
+    "lint": "nx run-many -t lint",
+    "test": "nx run-many -t test"
+  },
+  "devDependencies": {
+    "nx": "^24.2.1"
+  }
+}
