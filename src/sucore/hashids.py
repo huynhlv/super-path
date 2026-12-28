@@ -10,11 +10,12 @@ hashids = Hashids(
 
 
 def encode_id(value: int) -> str:
-    return hashids.encode(value)
+    public_id: str = hashids.encode(value)
+    return public_id
 
 
 def decode_id(value: str) -> int:
-    decoded = hashids.decode(value)
+    decoded: tuple[int, ...] = hashids.decode(value)
     if len(decoded) != 1:
         raise ValueError('Invalid public identifier')
     return decoded[0]

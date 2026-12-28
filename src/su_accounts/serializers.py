@@ -1,21 +1,24 @@
+from typing import Any
+
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
 from .models import MemberAccount, Transaction
 
 
-class TransactionSerializer(serializers.ModelSerializer):
+class TransactionSerializer(serializers.ModelSerializer[Transaction]):
     class Meta:
         model = Transaction
         fields = ('uuid', 'date', 'category', 'description', 'amount_cents')
         read_only_fields = fields
 
 
-class StatementPeriodSerializer(serializers.Serializer):
+class StatementPeriodSerializer(serializers.Serializer[dict[str, Any]]):
     start = serializers.DateField()
     end = serializers.DateField()
 
 
-class AccountTotalsSerializer(serializers.Serializer):
+class AccountTotalsSerializer(serializers.Serializer[dict[str, Any]]):
     employer_contributions_cents = serializers.IntegerField()
     employee_contributions_cents = serializers.IntegerField()
     investment_earnings_cents = serializers.IntegerField()
@@ -23,7 +26,7 @@ class AccountTotalsSerializer(serializers.Serializer):
     insurance_cents = serializers.IntegerField()
 
 
-class AccountSummarySerializer(serializers.Serializer):
+class AccountSummarySerializer(serializers.Serializer[dict[str, Any]]):
     uuid = serializers.UUIDField()
     fund_name = serializers.CharField()
     member_name = serializers.CharField()
@@ -33,7 +36,7 @@ class AccountSummarySerializer(serializers.Serializer):
     totals = AccountTotalsSerializer()
 
 
-class MemberAccountSerializer(serializers.ModelSerializer):
+class MemberAccountSerializer(serializers.ModelSerializer[MemberAccount]):
     member_name = serializers.SerializerMethodField()
     statement_period = serializers.SerializerMethodField()
     totals = serializers.SerializerMethodField()
@@ -51,15 +54,15 @@ class MemberAccountSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_member_name(self, account):
-        user = self.context['request'].user
+    def get_member_name(self, account: MemberAccount) -> str:
+        user: User = self.context['request'].user
         return user.get_full_name() or user.username
 
-    def get_statement_period(self, account):
+    def get_statement_period(self, account: MemberAccount) -> dict[str, Any]:
         return StatementPeriodSerializer({
             'start': account.statement_period_start,
             'end': account.statement_period_end,
         }).data
 
-    def get_totals(self, account):
+    def get_totals(self, account: MemberAccount) -> dict[str, Any]:
         return AccountTotalsSerializer(self.context['totals']).data

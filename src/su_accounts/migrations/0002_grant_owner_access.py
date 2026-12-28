@@ -1,7 +1,9 @@
 from django.db import migrations
+from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+from django.db.migrations.state import StateApps
 
 
-def grant_owner_access(apps, schema_editor):
+def grant_owner_access(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
     """Existing members keep access now that the API checks object permissions."""
     MemberAccount = apps.get_model('accounts', 'MemberAccount')
     accounts = MemberAccount.objects.all()

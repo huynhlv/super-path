@@ -59,6 +59,7 @@ The baseline health endpoint is `GET /api/v1/health/`.
 ```bash
 uv run python src/manage.py migrate --check
 uv run python src/manage.py check
+uv run mypy
 uv run python src/manage.py test su_accounts sucore.tests sucore.test_urls
 ```
 

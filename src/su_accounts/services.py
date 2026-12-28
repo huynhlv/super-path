@@ -1,5 +1,6 @@
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q, Sum
+from django.db.models import Q, QuerySet, Sum
 from django.utils.dateparse import parse_date
 from django.utils.translation import gettext as _
 from guardian.shortcuts import assign_perm
@@ -21,11 +22,11 @@ class InvalidTransactionFilter(ValueError):
     pass
 
 
-def grant_owner_access(account):
+def grant_owner_access(account: MemberAccount) -> None:
     assign_perm(VIEW_ACCOUNT, account.user, account)
 
 
-def get_member_account(user):
+def get_member_account(user: User) -> MemberAccount | None:
     """The user's own account, or None. Owning it is not enough: the ACL must
     allow it too, so access can be withdrawn without deleting the account."""
     account = MemberAccount.objects.filter(user=user).first()
@@ -34,7 +35,7 @@ def get_member_account(user):
     return account
 
 
-def get_account_totals(account):
+def get_account_totals(account: MemberAccount) -> dict[str, int]:
     aggregates = {
         field: Sum('amount_cents', filter=Q(category=category))
         for field, category in TOTAL_CATEGORIES.items()
@@ -43,7 +44,13 @@ def get_account_totals(account):
     return {field: totals[field] or 0 for field in TOTAL_CATEGORIES}
 
 
-def get_member_transactions(user, *, category=None, start=None, end=None):
+def get_member_transactions(
+    user: User,
+    *,
+    category: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> QuerySet[Transaction] | None:
     account = get_member_account(user)
     if account is None:
         return None

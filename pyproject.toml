@@ -17,6 +17,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "django-stubs[compatible-mypy]==6.1.4",
+    "djangorestframework-stubs[compatible-mypy]==3.18.2",
+    "mypy==2.4.1",
     "pytest==9.2.0",
     "pytest-django==4.14.0",
 ]
@@ -25,3 +28,18 @@ dev = [
 DJANGO_SETTINGS_MODULE = "sucore.settings.environments.test"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "src"
+files = ["src"]
+explicit_package_bases = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = ["environ.*", "hashids.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "sucore.settings.environments.test"

@@ -1,7 +1,9 @@
 import logging
 import math
+from typing import TypedDict
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -21,13 +23,23 @@ logger = logging.getLogger(__name__)
 SESSION_CLAIM = 'sid'
 
 
+class TokenPair(TypedDict):
+    access: str
+    refresh: str
+
+
 class SessionRefreshToken(RefreshToken):
-    def check_blacklist(self):
+    def check_blacklist(self) -> None:
         """Left to `rotate_session`, which must tell a reused token from an
         invalid one, and checks while holding the session lock."""
 
 
-def start_session(user):
+def _decode(raw_token: str) -> SessionRefreshToken:
+    # Simple JWT accepts an encoded token here, but annotates it as a Token.
+    return SessionRefreshToken(raw_token)  # type: ignore[arg-type]
+
+
+def start_session(user: User) -> SessionRefreshToken:
     token = SessionRefreshToken()
     with transaction.atomic():
         session = AuthSession.objects.create(
@@ -39,7 +51,7 @@ def start_session(user):
     return token
 
 
-def is_session_active(sid, user):
+def is_session_active(sid: str | None, user: User) -> bool:
     if sid is None:
         return False
     owner = session_cache.get_session_owner(sid)
@@ -53,9 +65,9 @@ def is_session_active(sid, user):
     return active
 
 
-def rotate_session(raw_token):
+def rotate_session(raw_token: str) -> TokenPair:
     """Exchange a refresh token for a new pair. Raises TokenError if refused."""
-    token = SessionRefreshToken(raw_token)
+    token = _decode(raw_token)
     # Raise only after the block, so that a revocation is committed.
     with transaction.atomic():
         tokens = _rotate(token)
@@ -64,7 +76,7 @@ def rotate_session(raw_token):
     return tokens
 
 
-def _rotate(token):
+def _rotate(token: SessionRefreshToken) -> TokenPair | None:
     session = (
         AuthSession.objects.select_for_update(of=('self',))
         .select_related('user')
@@ -96,10 +108,10 @@ def _rotate(token):
     return {'access': access, 'refresh': str(token)}
 
 
-def end_session(raw_token):
+def end_session(raw_token: str) -> None:
     """Revoke the session a refresh token belongs to. Safe to repeat."""
     try:
-        token = SessionRefreshToken(raw_token)
+        token = _decode(raw_token)
     except TokenError:
         return  # Expired or invalid, so there is nothing left to revoke.
     with transaction.atomic():
@@ -112,18 +124,18 @@ def end_session(raw_token):
             _revoke(session, AuthSession.RevokedReason.LOGOUT)
 
 
-def _revoke(session, reason):
+def _revoke(session: AuthSession, reason: AuthSession.RevokedReason) -> None:
     session.revoked_at = timezone.now()
     session.revoked_reason = reason
     session.save(update_fields=['revoked_at', 'revoked_reason'])
     transaction.on_commit(lambda: session_cache.remember_revoked(session.sid))
 
 
-def _username_key(username):
+def _username_key(username: str) -> str:
     return salted_hmac('su_auth.login', username, algorithm='sha256').hexdigest()
 
 
-def register_login_attempt(username):
+def register_login_attempt(username: str) -> None:
     """Count an attempt before its password is checked, so that parallel
     guesses cannot slip past the limit. Raises Throttled over the limit."""
     now = timezone.now()
@@ -140,15 +152,16 @@ def register_login_attempt(username):
     error = Throttled(detail=_('Too many sign-in attempts. Please try again later.'))
     if oldest:
         wait = oldest.attempted_at + settings.AUTH_LOGIN_ATTEMPT_WINDOW - now
-        error.wait = max(1, math.ceil(wait.total_seconds()))  # Sent as Retry-After.
+        # Sent as Retry-After. The stubs do not declare this attribute.
+        error.wait = max(1, math.ceil(wait.total_seconds()))  # type: ignore[attr-defined]
     raise error
 
 
-def clear_login_attempts(username):
+def clear_login_attempts(username: str) -> None:
     LoginAttempt.objects.filter(username_key=_username_key(username)).delete()
 
 
-def delete_expired_auth_state():
+def delete_expired_auth_state() -> None:
     now = timezone.now()
     AuthSession.objects.filter(expires_at__lte=now).delete()
     LoginAttempt.objects.filter(

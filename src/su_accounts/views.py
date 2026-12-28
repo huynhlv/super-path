@@ -3,6 +3,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from sucore.requests import AuthenticatedRequest
+
 from .serializers import MemberAccountSerializer, TransactionSerializer
 from .services import (
     InvalidTransactionFilter,
@@ -15,7 +17,7 @@ from .services import (
 class MemberAccountView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
+    def get(self, request: AuthenticatedRequest) -> Response:
         account = get_member_account(request.user)
         if account is None:
             return Response({'detail': _('No member account is available.')}, status=404)
@@ -30,7 +32,7 @@ class MemberAccountView(APIView):
 class TransactionListView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
+    def get(self, request: AuthenticatedRequest) -> Response:
         try:
             transactions = get_member_transactions(
                 request.user,

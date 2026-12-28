@@ -3,7 +3,7 @@ from django.urls import reverse
 
 
 class HealthEndpointTests(SimpleTestCase):
-    def test_health_endpoint_returns_ok(self):
+    def test_health_endpoint_returns_ok(self) -> None:
         response = self.client.get(reverse('health'))
 
         self.assertEqual(response.status_code, 200)

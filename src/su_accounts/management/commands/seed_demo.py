@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
@@ -10,7 +11,7 @@ from su_accounts.services import grant_owner_access
 class Command(BaseCommand):
     help = 'Create or reset synthetic member account demo data'
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         User = get_user_model()
         user, _ = User.objects.update_or_create(
             username='sarah-synthetic',

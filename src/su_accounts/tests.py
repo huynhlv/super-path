@@ -12,7 +12,7 @@ from .services import VIEW_ACCOUNT
 
 
 class MemberAccountApiTests(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.user = get_user_model().objects.create_user(
             username='sarah-synthetic',
             password='Synthetic-Password-123',
@@ -38,7 +38,7 @@ class MemberAccountApiTests(TestCase):
         token = self.client.post('/api/v1/auth/token/', {'username': 'sarah-synthetic', 'password': 'Synthetic-Password-123'}).json()['access']
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 
-    def test_member_can_read_own_account_summary(self):
+    def test_member_can_read_own_account_summary(self) -> None:
         response = self.client.get('/api/v1/member/account/')
 
         self.assertEqual(response.status_code, 200)
@@ -49,19 +49,19 @@ class MemberAccountApiTests(TestCase):
         self.assertEqual(data['uuid'], str(self.account.uuid))
         self.assertNotIn('id', data)
 
-    def test_member_cannot_read_account_without_authentication(self):
+    def test_member_cannot_read_account_without_authentication(self) -> None:
         anonymous = APIClient()
 
         response = anonymous.get('/api/v1/member/account/')
 
         self.assertEqual(response.status_code, 401)
 
-    def test_transaction_category_filter_is_validated(self):
+    def test_transaction_category_filter_is_validated(self) -> None:
         response = self.client.get('/api/v1/member/transactions/?category=invalid')
 
         self.assertEqual(response.status_code, 400)
 
-    def test_member_can_filter_transactions(self):
+    def test_member_can_filter_transactions(self) -> None:
         response = self.client.get('/api/v1/member/transactions/?category=employer_contribution&start=2025-02-01&end=2025-02-28')
 
         self.assertEqual(response.status_code, 200)
@@ -70,11 +70,11 @@ class MemberAccountApiTests(TestCase):
         self.assertEqual(data[0]['uuid'], str(self.transaction.uuid))
         self.assertNotIn('id', data[0])
 
-    def test_all_account_models_receive_uuids(self):
+    def test_all_account_models_receive_uuids(self) -> None:
         self.assertIsNotNone(self.account.uuid)
         self.assertIsNotNone(self.transaction.uuid)
 
-    def test_member_with_no_account_gets_empty_account_response(self):
+    def test_member_with_no_account_gets_empty_account_response(self) -> None:
         other = get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
         token = self.client.post('/api/v1/auth/token/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
         client = APIClient()
@@ -84,13 +84,13 @@ class MemberAccountApiTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
-    def test_error_messages_follow_accept_language_header(self):
+    def test_error_messages_follow_accept_language_header(self) -> None:
         response = self.client.get('/api/v1/member/transactions/?category=invalid', HTTP_ACCEPT_LANGUAGE='vi')
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()['detail'], 'Danh mục không hợp lệ.')
 
-    def test_no_account_error_is_translated(self):
+    def test_no_account_error_is_translated(self) -> None:
         get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
         token = self.client.post('/api/v1/auth/token/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
         client = APIClient()
@@ -101,14 +101,14 @@ class MemberAccountApiTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()['detail'], 'Không có tài khoản thành viên khả dụng.')
 
-    def test_member_without_the_object_permission_is_forbidden(self):
+    def test_member_without_the_object_permission_is_forbidden(self) -> None:
         remove_perm(VIEW_ACCOUNT, self.user, self.account)
 
         for path in ('account', 'transactions'):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(f'/api/v1/member/{path}/').status_code, 403)
 
-    def test_migration_grants_access_to_existing_members(self):
+    def test_migration_grants_access_to_existing_members(self) -> None:
         remove_perm(VIEW_ACCOUNT, self.user, self.account)
 
         import_module('su_accounts.migrations.0002_grant_owner_access').grant_owner_access(apps, None)
