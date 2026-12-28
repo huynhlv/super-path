@@ -55,6 +55,14 @@ Concurrent renewals are shared in memory (`src/features/auth/server/refresh-once
 
 Session cookies are `Secure` in production builds, so deployments need HTTPS.
 
+## Statement Imports
+
+`/imports` uploads a statement PDF and lists earlier ones. `/imports/<id>` follows one import: it polls while the API's import worker reads the file, then shows the review form, and finally the confirmed values. The worker must be running (see the backend README).
+
+- `features/imports/draft.ts` converts between form text and integer cents without floating-point arithmetic.
+- The API decides what blocks confirmation. The form shows its issues, which always describe the last saved values, so edits must be saved before confirming.
+- Server actions accept 6 MB (`next.config.ts`) to fit the API's 5 MB file limit.
+
 ## Validation
 
 ```bash

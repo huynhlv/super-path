@@ -48,5 +48,12 @@ export function createI18n(locale: Locale) {
       new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: 'UTC' }).format(
         new Date(`${value}T00:00:00Z`),
       ),
+    // A fixed zone, so that the server and the browser render the same text.
+    formatDateTime: (value: string) =>
+      new Intl.DateTimeFormat(tag, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Australia/Sydney',
+      }).format(new Date(value)),
   }
 }

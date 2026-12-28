@@ -3,7 +3,7 @@
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
-export function LoadError() {
+export function LoadError({ message }: { message: string }) {
   const { t } = useI18n()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -11,7 +11,7 @@ export function LoadError() {
   return (
     <SuAlert
       tone="error"
-      message={t('Unable to load your account.')}
+      message={message}
       action={
         <Button
           variant="outline"
