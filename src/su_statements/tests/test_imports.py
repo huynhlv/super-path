@@ -21,7 +21,7 @@ from su_statements.models import StatementImport, StatementImportEvent
 from su_statements.pdf_text import PdfTextError, read_pdf_text
 from sucore.hashids import decode_id
 
-from .pdfs import CLEAN, UNCLEAR, make_pdf
+from .pdfs import CLEAN, SAMPLES, UNCLEAR, make_pdf
 
 URL = '/api/v1/member/imports/'
 
@@ -176,6 +176,26 @@ class ProcessingTests(ImportTestCase):
             ):
                 with self.subTest(code=code):
                     self.assertEqual(self.failure_of(content), code)
+
+    def test_sample_files_behave_as_documented(self) -> None:
+        # Outcomes promised by samples/README.md.
+        expected = {
+            'synthetic-statement-2025-h2.pdf': ('review_required', None),
+            'synthetic-statement-2026-h1-unclear.pdf': ('review_required', None),
+            'synthetic-invoice.pdf': ('failed', 'not_a_statement'),
+            'synthetic-scan.pdf': ('failed', 'no_text'),
+            'synthetic-password-protected.pdf': ('failed', 'encrypted'),
+        }
+        self.assertEqual({path.name for path in SAMPLES.glob('*.pdf')}, set(expected))
+        for name in expected:
+            self.assertEqual(self.upload((SAMPLES / name).read_bytes(), name).status_code, 201)
+        call_command('process_imports', once=True)
+
+        outcomes = {
+            item['original_filename']: (item['status'], (item['failure'] or {}).get('code'))
+            for item in self.client.get(URL).json()
+        }
+        self.assertEqual(outcomes, expected)
 
     def test_extraction_is_stopped_after_the_time_limit(self) -> None:
         with self.assertRaises(PdfTextError) as caught:

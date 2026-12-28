@@ -63,6 +63,21 @@ Transactions
 """.splitlines()
 
 
+NOT_A_STATEMENT = ['SYNTHETIC DATA - NOT A REAL INVOICE', 'Invoice 42', 'Total $20.00']
+PASSWORD = 'synthetic'
+
+
+def make_scan() -> bytes:
+    """A page that is only a picture, like a scanned statement."""
+    buffer = io.BytesIO()
+    canvas = Canvas(buffer, pagesize=A4, invariant=1)
+    for index, width in enumerate((300, 420, 380, 440, 260, 400)):
+        canvas.rect(56, 760 - 24 * index, width, 8, stroke=0, fill=1)
+    canvas.showPage()
+    canvas.save()
+    return buffer.getvalue()
+
+
 def make_pdf(lines: list[str], *, pages: int = 1, password: str | None = None) -> bytes:
     buffer = io.BytesIO()
     # invariant: the same text always gives the same bytes.
@@ -77,5 +92,11 @@ def make_pdf(lines: list[str], *, pages: int = 1, password: str | None = None) -
 
 if __name__ == '__main__':
     SAMPLES.mkdir(exist_ok=True)
-    (SAMPLES / 'synthetic-statement-2025-h2.pdf').write_bytes(make_pdf(CLEAN))
-    (SAMPLES / 'synthetic-statement-2026-h1-unclear.pdf').write_bytes(make_pdf(UNCLEAR))
+    for name, content in {
+        'synthetic-statement-2025-h2.pdf': make_pdf(CLEAN),
+        'synthetic-statement-2026-h1-unclear.pdf': make_pdf(UNCLEAR),
+        'synthetic-invoice.pdf': make_pdf(NOT_A_STATEMENT),
+        'synthetic-scan.pdf': make_scan(),
+        'synthetic-password-protected.pdf': make_pdf(CLEAN, password=PASSWORD),
+    }.items():
+        (SAMPLES / name).write_bytes(content)

@@ -2,6 +2,8 @@
 
 Django REST Framework API for SuperPath accounts, statements, document imports, and authorization.
 
+[Architecture and data flow](docs/architecture.md) · [API examples](docs/api-examples.md) · [Sample PDFs](samples/README.md)
+
 ## Stack
 
 - Python
@@ -96,7 +98,7 @@ Any import that is not confirmed can be discarded.
 - PDFs are stored under `STATEMENT_STORAGE_DIR` (default `media/statements`), are never served, and must be reachable by both the API and the worker. Limits (5 MB, 40 pages, 30 seconds) are in the settings.
 - `process_imports` uses PostgreSQL as its queue, so several can run at once. An import held for over 5 minutes is marked failed and can be retried.
 
-The parser reads text PDFs with one labelled value per line and one transaction per line, like those in `samples/`. It does not read scans. `synthetic-statement-2025-h2.pdf` follows on from the `seed_demo` member and has no issues; `synthetic-statement-2026-h1-unclear.pdf` follows on from that and needs corrections. Recreate them with `uv run python src/su_statements/tests/pdfs.py`.
+The parser reads text PDFs with one labelled value per line and one transaction per line, like those in `samples/`. It does not read scans. `synthetic-statement-2025-h2.pdf` follows on from the `seed_demo` member and has no issues; `synthetic-statement-2026-h1-unclear.pdf` follows on from that and needs corrections. The other samples fail on purpose. See [samples/README.md](samples/README.md).
 
 ## Import Monitoring
 
