@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { locale } = await getI18n()
   return (
-    <html lang={locale}>
+    // Browser extensions add attributes to <html> before React hydrates.
+    <html lang={locale} suppressHydrationWarning>
       <body>
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
