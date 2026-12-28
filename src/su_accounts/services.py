@@ -1,0 +1,58 @@
+from django.db.models import Q, Sum
+from django.utils.dateparse import parse_date
+from django.utils.translation import gettext as _
+
+from .models import MemberAccount, Transaction
+
+TOTAL_CATEGORIES = {
+    'employer_contributions_cents': Transaction.Category.EMPLOYER_CONTRIBUTION,
+    'employee_contributions_cents': Transaction.Category.EMPLOYEE_CONTRIBUTION,
+    'investment_earnings_cents': Transaction.Category.INVESTMENT_EARNING,
+    'fees_cents': Transaction.Category.FEE,
+    'insurance_cents': Transaction.Category.INSURANCE,
+}
+
+
+class InvalidTransactionFilter(ValueError):
+    pass
+
+
+def get_member_account(user):
+    return MemberAccount.objects.filter(user=user).first()
+
+
+def get_account_totals(account):
+    aggregates = {
+        field: Sum('amount_cents', filter=Q(category=category))
+        for field, category in TOTAL_CATEGORIES.items()
+    }
+    totals = account.transactions.aggregate(**aggregates)
+    return {field: totals[field] or 0 for field in TOTAL_CATEGORIES}
+
+
+def get_member_transactions(user, *, category=None, start=None, end=None):
+    account = get_member_account(user)
+    if account is None:
+        return None
+
+    transactions = account.transactions.all()
+
+    if category:
+        valid_categories = {choice[0] for choice in Transaction.Category.choices}
+        if category not in valid_categories:
+            raise InvalidTransactionFilter(_('Invalid category.'))
+        transactions = transactions.filter(category=category)
+
+    if start:
+        parsed_start = parse_date(start)
+        if parsed_start is None:
+            raise InvalidTransactionFilter(_('Invalid start date.'))
+        transactions = transactions.filter(date__gte=parsed_start)
+
+    if end:
+        parsed_end = parse_date(end)
+        if parsed_end is None:
+            raise InvalidTransactionFilter(_('Invalid end date.'))
+        transactions = transactions.filter(date__lte=parsed_end)
+
+    return transactions
