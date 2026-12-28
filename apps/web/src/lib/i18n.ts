@@ -44,6 +44,14 @@ export function createI18n(locale: Locale) {
       new Intl.NumberFormat(tag, { style: 'currency', currency: 'AUD' }).format(
         cents / 100,
       ),
+    /** Whole dollars, for estimates. */
+    formatDollars: (cents: CentsAmount, options?: Intl.NumberFormatOptions) =>
+      new Intl.NumberFormat(tag, {
+        style: 'currency',
+        currency: 'AUD',
+        maximumFractionDigits: 0,
+        ...options,
+      }).format(cents / 100),
     formatDate: (value: IsoDateString) =>
       new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone: 'UTC' }).format(
         new Date(`${value}T00:00:00Z`),

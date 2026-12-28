@@ -9,6 +9,7 @@ import { LanguageSelect } from './LanguageSelect'
 const LINKS: { href: string; label: MessageKey }[] = [
   { href: '/', label: 'Account' },
   { href: '/imports', label: 'Statements' },
+  { href: '/calculator', label: 'Calculator' },
 ]
 
 export function AppHeader() {

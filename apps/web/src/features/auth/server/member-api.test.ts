@@ -53,12 +53,16 @@ test('an ended session goes to the login page', async () => {
   expect(fetchMock).toHaveBeenCalledOnce()
 })
 
-test('refusals carry the API message, and only text', async () => {
+test('refusals carry the API messages, and only text', async () => {
   reply(409, { detail: 'Changed' })
   expect(await memberApi('/x/')).toEqual({ ok: false, status: 409, detail: 'Changed' })
 
-  reply(400, { values: { fees_cents: ['Invalid'] } })
-  expect(await memberApi('/x/')).toEqual({ ok: false, status: 400 })
+  reply(400, { values: { fees_cents: ['Invalid'], rows: { 1: { name: ['Too long'] } } } })
+  expect(await memberApi('/x/')).toEqual({
+    ok: false,
+    status: 400,
+    fieldErrors: { 'values.fees_cents': 'Invalid', 'values.rows.1.name': 'Too long' },
+  })
 })
 
 test('an unavailable API is a result, not an exception', async () => {

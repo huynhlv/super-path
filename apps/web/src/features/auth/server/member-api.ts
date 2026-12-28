@@ -7,11 +7,17 @@ import { getAccessToken } from './access'
 
 /**
  * `status` is 0 when the API could not be reached. `detail` is the API's own
- * message, in the member's language.
+ * message, in the member's language. `fieldErrors` holds its messages about single
+ * values, by path, such as `scenarios.1.name`.
  */
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; status: number; detail?: string }
+  | {
+      ok: false
+      status: number
+      detail?: string
+      fieldErrors?: Record<string, string>
+    }
 
 /**
  * Call the API as the signed-in member. The token is read here and never leaves,
@@ -48,9 +54,28 @@ async function send<T>(path: string, request: ApiRequest): Promise<ApiResult<T>>
     }
     const body = (await response.json().catch(() => null)) as { detail?: unknown } | null
     const detail = typeof body?.detail === 'string' ? body.detail : undefined
-    return { ok: false, status: response.status, detail }
+    if (response.status !== 400 || detail) {
+      return { ok: false, status: response.status, detail }
+    }
+    return { ok: false, status: 400, fieldErrors: flattenErrors(body) }
   } catch (error) {
     console.error(`${request.method ?? 'GET'} ${path} failed`, error)
     return { ok: false, status: 0 }
   }
+}
+
+/** Turns the API's nested validation errors into one message per path. */
+function flattenErrors(
+  errors: unknown,
+  path = '',
+  found: Record<string, string> = {},
+): Record<string, string> {
+  if (Array.isArray(errors) && typeof errors[0] === 'string') {
+    found[path] = errors[0]
+  } else if (errors && typeof errors === 'object') {
+    for (const [key, value] of Object.entries(errors)) {
+      flattenErrors(value, path ? `${path}.${key}` : key, found)
+    }
+  }
+  return found
 }

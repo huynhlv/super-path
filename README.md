@@ -69,9 +69,17 @@ Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `
 
 `/imports` uploads a statement PDF and lists earlier ones. `/imports/<id>` follows one import: it polls while the API's import worker reads the file, then shows the review form, and finally the confirmed values. The worker must be running (see the backend README).
 
-- `features/imports/draft.ts` converts between form text and integer cents without floating-point arithmetic.
+- `lib/money.ts` converts between form text and integer cents without floating-point arithmetic.
 - The API decides what blocks confirmation. The form shows its issues, which always describe the last saved values, so edits must be saved before confirming.
 - Server actions accept 6 MB (`next.config.ts`) to fit the API's 5 MB file limit.
+
+## Retirement Calculator
+
+`/calculator` starts from the member's balance and costs, sends the form to the API, and compares up to three scenarios. Nothing is saved.
+
+- The API owns the formula, the limits, and the error messages. The form only turns text into cents and whole numbers, and sends `null` for anything it cannot read (`features/calculator/draft.ts`).
+- `memberApi` returns validation messages as `fieldErrors`, keyed by path, such as `scenarios.1.name`. The same path is the input's `id`.
+- `features/calculator/components/Assumptions.tsx` explains the formula. Keep it in step with the backend's `calculator.py`.
 
 ## Validation
 
