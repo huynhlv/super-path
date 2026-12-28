@@ -87,7 +87,7 @@ class ImportEventSerializer(serializers.ModelSerializer[StatementImportEvent]):
 
     class Meta:
         model = StatementImportEvent
-        fields = ('type', 'label', 'by_member', 'created_at')
+        fields: tuple[str, ...] = ('type', 'label', 'by_member', 'created_at')
         read_only_fields = fields
 
     def get_by_member(self, event: StatementImportEvent) -> bool:

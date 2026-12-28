@@ -19,6 +19,7 @@ from django.http import HttpRequest, JsonResponse
 from django.urls import include, path
 
 from sucore.auth_views import LoginView, LogoutView, RefreshView
+from sucore.me_view import MeView
 
 
 def health(request: HttpRequest) -> JsonResponse:
@@ -33,5 +34,7 @@ urlpatterns = [
     path('api/v1/auth/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/member/', include('su_accounts.urls')),
     path('api/v1/member/imports/', include('su_statements.urls')),
+    path('api/v1/me/', MeView.as_view(), name='me'),
+    path('api/v1/admin/', include('su_statements.admin_urls')),
     path('api/v1/member/projections/', include('su_projections.urls')),
 ]

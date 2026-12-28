@@ -69,6 +69,10 @@ class StatementImport(models.Model):
     class Meta:
         ordering = ['-created_at', '-pk']
         indexes = [models.Index(fields=['status', 'created_at'])]
+        permissions = [
+            ('monitor_imports', 'Can see the status of every import, without member data'),
+            ('view_import_audit', 'Can see the audit history of every import'),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=['account', 'sha256'],

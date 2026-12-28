@@ -213,3 +213,18 @@ msgstr "Hãy nhập tên tối đa 40 ký tự."
 
 msgid "Retirement age must be above the current age."
 msgstr "Tuổi nghỉ hưu phải lớn hơn tuổi hiện tại."
+
+msgid "Unknown view."
+msgstr "Chế độ xem không hợp lệ."
+
+#, python-format
+msgid "Attempt %(number)s"
+msgstr "Lần thử %(number)s"
+
+#, python-format
+msgid "Values changed: %(count)s"
+msgstr "Số giá trị đã sửa: %(count)s"
+
+#, python-format
+msgid "Warnings accepted: %(count)s"
+msgstr "Số cảnh báo đã chấp nhận: %(count)s"

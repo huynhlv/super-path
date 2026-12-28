@@ -34,6 +34,7 @@ src/
 │   ├── parser.py       # text to extracted and normalised values
 │   ├── validation.py   # what blocks or warns at confirmation
 │   ├── services.py     # states, permissions, audit, worker steps
+│   ├── admin_*.py      # read-only monitoring for administrators
 │   └── tests/
 └── su_projections/     # retirement calculator; stores nothing
     ├── rules.py        # superannuation rates and caps, reviewed every 1 July
@@ -52,6 +53,7 @@ cp .env.example .env
 docker compose up -d
 uv run python src/manage.py migrate
 uv run python src/manage.py seed_demo
+uv run python src/manage.py seed_admins
 uv run python src/manage.py runserver
 ```
 
@@ -95,6 +97,23 @@ Any import that is not confirmed can be discarded.
 - `process_imports` uses PostgreSQL as its queue, so several can run at once. An import held for over 5 minutes is marked failed and can be retried.
 
 The parser reads text PDFs with one labelled value per line and one transaction per line, like those in `samples/`. It does not read scans. `synthetic-statement-2025-h2.pdf` follows on from the `seed_demo` member and has no issues; `synthetic-statement-2026-h1-unclear.pdf` follows on from that and needs corrections. Recreate them with `uv run python src/su_statements/tests/pdfs.py`.
+
+## Import Monitoring
+
+Read-only endpoints under `/api/v1/admin/`, for administrators who diagnose imports.
+
+| Endpoint | Purpose | Permission |
+|---|---|---|
+| `GET overview/` | Imports per status, failure reasons, and whether the worker is behind | `monitor_imports` |
+| `GET imports/?view=&page=` | Imports, newest first. `view` is `all`, `failed`, `incomplete`, `confirmed` or `discarded` | `monitor_imports` |
+| `GET imports/{public_id}/` | One import: attempts, failure, how well it was read, open issues, history | `monitor_imports`; the history also needs `view_import_audit` and is otherwise `null` |
+| `GET audit-events/?page=` | History of every import | `view_import_audit` |
+
+- Migrations create two roles, as Django groups: **Import support** (`monitor_imports`) and **Import administrator** (both). Assign them in the Django admin site.
+- Responses never contain names, file names, statement text or amounts. A member is only an opaque `member_reference`.
+- A role gives no access to member endpoints, and administrators cannot retry or discard a member's import.
+- `GET /api/v1/me/` tells the web app which pages to offer. It is not a security check.
+- `uv run python src/manage.py seed_admins` creates `admin-synthetic` and `support-synthetic` with the demo password. It runs only when `DEBUG` is on, and leaves member data alone.
 
 ## Retirement Projections
 
