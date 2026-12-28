@@ -149,6 +149,12 @@ CORS_ALLOWED_ORIGINS = env.list(
     'CORS_ALLOWED_ORIGINS',
     default=['http://localhost:5173'],
 )
+# The web app sends the refresh cookie cross-origin.
+CORS_ALLOW_CREDENTIALS = True
+
+AUTH_REFRESH_COOKIE_NAME = 'superpath_refresh'
+AUTH_REFRESH_COOKIE_PATH = '/api/v1/auth/'
+AUTH_REFRESH_COOKIE_SECURE = True
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

@@ -64,6 +64,9 @@ uv run python src/manage.py test su_accounts sucore.tests sucore.test_urls
 
 - JWT access and refresh authentication
 - Short-lived access tokens and revocable refresh state
+- `POST /api/v1/auth/token/` returns only the access token; the refresh token is set as an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api/v1/auth/`
+- `POST /api/v1/auth/token/refresh/` rotates the cookie; `POST /api/v1/auth/logout/` revokes and clears it. Both require an `Origin` listed in `CORS_ALLOWED_ORIGINS`
+- The cookie is `Secure` except under development settings, so deployments need HTTPS and a web app on the same site as the API
 - Hashids for public API resource identifiers
 - ACL-style roles and object permissions
 

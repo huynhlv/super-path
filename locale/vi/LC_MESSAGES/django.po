@@ -44,3 +44,6 @@ msgstr "Phí"
 
 msgid "Insurance premium"
 msgstr "Phí bảo hiểm"
+
+msgid "Untrusted request origin."
+msgstr "Nguồn yêu cầu không đáng tin cậy."
