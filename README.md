@@ -12,7 +12,7 @@ Django REST Framework API for SuperPath accounts, statements, document imports, 
 - Redis (session check cache)
 - JWT authentication
 - Guardian object permissions
-- Hashids public identifiers
+- UUID public identifiers
 
 ## Project Structure
 
@@ -108,13 +108,13 @@ Any import that is not confirmed can be discarded.
 |---|---|
 | `GET` | List the member's imports, without discarded ones |
 | `POST` (multipart, `file`) | Upload a PDF; returns the queued import |
-| `GET {public_id}/` | Status, extracted, normalised and reviewed values, issues, history |
-| `PUT {public_id}/review/` | Save corrections: `{"revision", "values"}` |
-| `POST {public_id}/confirm/` | Confirm: `{"revision", "acknowledged_warnings"}` |
-| `POST {public_id}/retry/` | Queue a failed import again |
-| `POST {public_id}/discard/` | Give up; deletes the PDF, keeps the history |
+| `GET {uuid}/` | Status, extracted, normalised and reviewed values, issues, history |
+| `PUT {uuid}/review/` | Save corrections: `{"revision", "values"}` |
+| `POST {uuid}/confirm/` | Confirm: `{"revision", "acknowledged_warnings"}` |
+| `POST {uuid}/retry/` | Queue a failed import again |
+| `POST {uuid}/discard/` | Give up; deletes the PDF, keeps the history |
 
-- `public_id` is a Hashid. Money is integer cents, signed by its effect on the balance, so fees and insurance premiums are normally negative.
+- `uuid` is random and says nothing about the primary key. Money is integer cents, signed by its effect on the balance, so fees and insurance premiums are normally negative.
 - Four representations are kept apart: `raw_text`, `extracted_values` (as printed, with confidence and warnings), `normalised_values`, and the confirmed `Statement` row. `reviewed_values` is the member's working copy. Extraction is written once.
 - Each issue has a `severity`. An `error` blocks confirmation. A `warning` must be acknowledged by its `key`. `revision` ties both to the values the member saw; an outdated one returns `409`.
 - Confirmation is one transaction. It adds the transactions, and replaces the account's balances and period only if the statement is newer. A period the account already has data for is refused.
@@ -132,7 +132,7 @@ Read-only endpoints under `/api/v1/admin/`, for administrators who diagnose impo
 |---|---|---|
 | `GET imports/overview/` | Imports per status, failure reasons, and whether the worker is behind | `monitor_imports` |
 | `GET imports/?view=&cursor=` | Imports, newest first. `view` is `all`, `failed`, `incomplete`, `confirmed` or `discarded` | `monitor_imports` |
-| `GET imports/{public_id}/` | One import: attempts, failure, how well it was read, open issues, history | `monitor_imports`; the history also needs `view_import_audit` and is otherwise `null` |
+| `GET imports/{uuid}/` | One import: attempts, failure, how well it was read, open issues, history | `monitor_imports`; the history also needs `view_import_audit` and is otherwise `null` |
 | `GET audit-events/?cursor=` | History of every import | `view_import_audit` |
 
 - Both lists use the cursor paging described in [docs/api-examples.md](docs/api-examples.md#transactions).
@@ -202,9 +202,9 @@ uv run python src/manage.py test su_accounts su_statements su_projections sucore
 - Members need the `view_memberaccount` object permission on their account, and `change_memberaccount` to import statements. Both are granted when the account is created
 - Schedule `uv run python src/manage.py flush_auth_state` daily to delete expired tokens, sessions, and sign-in attempts
 - The cookie is `Secure` except under development settings, so deployments need HTTPS and a web app on the same site as the API
-- Hashids for public API resource identifiers
+- Random UUIDs for public API identifiers
 - ACL-style roles and object permissions
 
 ## Boundary
 
-Database primary keys remain internal. API routes and response identifiers expose Hashids. Every endpoint requires sign-in. Views check permissions with `permission_classes`, using the classes in each app's `permissions.py`; services expect that to have happened. Member services are given the member's account and only look inside it.
+Database primary keys remain internal. API routes and responses identify records by random UUID. Every endpoint requires sign-in. Views check permissions with `permission_classes`, using the classes in each app's `permissions.py`; services expect that to have happened. Member services are given the member's account and only look inside it.

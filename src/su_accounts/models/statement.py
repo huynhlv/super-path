@@ -2,10 +2,11 @@ from django.db import models
 
 from su_accounts.managers.statement import StatementQuerySet
 
+from .base import UUIDModel
 from .member_account import MemberAccount
 
 
-class Statement(models.Model):
+class Statement(UUIDModel):
     """What a member confirmed for one period. Never changed afterwards."""
 
     account = models.ForeignKey(MemberAccount, on_delete=models.CASCADE, related_name='statements')

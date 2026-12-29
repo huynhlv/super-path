@@ -23,7 +23,7 @@ def detail_response(item: StatementImport, status: int = 200) -> Response:
 
 class ImportViewSet(ViewSet):
     permission_classes = [IsAuthenticated, CanViewOrChangeAccount]
-    lookup_field = 'public_id'
+    lookup_field = 'uuid'
 
     def get_parsers(self) -> list[BaseParser]:
         # Uploads are files. DRF sets `self.action` only after it calls this.
@@ -39,33 +39,33 @@ class ImportViewSet(ViewSet):
         item = imports.create_import(request.member_account, request.user, request.FILES.get('file'))
         return detail_response(item, status=201)
 
-    def retrieve(self, request: MemberRequest, public_id: str) -> Response:
-        return detail_response(imports.get_import(request.member_account, public_id))
+    def retrieve(self, request: MemberRequest, uuid: str) -> Response:
+        return detail_response(imports.get_import(request.member_account, uuid))
 
     @action(detail=True, methods=['put'])
-    def review(self, request: MemberRequest, public_id: str) -> Response:
+    def review(self, request: MemberRequest, uuid: str) -> Response:
         serializer = ReviewSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return detail_response(imports.save_review(
-            request.member_account, request.user, public_id,
+            request.member_account, request.user, uuid,
             revision=serializer.validated_data['revision'],
             values=serializer.to_values(),
         ))
 
     @action(detail=True, methods=['post'])
-    def confirm(self, request: MemberRequest, public_id: str) -> Response:
+    def confirm(self, request: MemberRequest, uuid: str) -> Response:
         serializer = ConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return detail_response(imports.confirm_import(
-            request.member_account, request.user, public_id,
+            request.member_account, request.user, uuid,
             revision=serializer.validated_data['revision'],
             acknowledged=serializer.validated_data['acknowledged_warnings'],
         ))
 
     @action(detail=True, methods=['post'])
-    def retry(self, request: MemberRequest, public_id: str) -> Response:
-        return detail_response(imports.retry_import(request.member_account, request.user, public_id))
+    def retry(self, request: MemberRequest, uuid: str) -> Response:
+        return detail_response(imports.retry_import(request.member_account, request.user, uuid))
 
     @action(detail=True, methods=['post'])
-    def discard(self, request: MemberRequest, public_id: str) -> Response:
-        return detail_response(imports.discard_import(request.member_account, request.user, public_id))
+    def discard(self, request: MemberRequest, uuid: str) -> Response:
+        return detail_response(imports.discard_import(request.member_account, request.user, uuid))

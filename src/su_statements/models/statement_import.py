@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 
 from su_accounts.models import MemberAccount, Statement
+from su_accounts.models.base import UUIDModel
 from su_statements.constants.imports import ImportFailureCode, ImportStatus
 from su_statements.managers.statement_import import StatementImportQuerySet
 
@@ -12,7 +13,7 @@ def statement_storage() -> Storage:
     return storages['statements']
 
 
-class StatementImport(models.Model):
+class StatementImport(UUIDModel):
     Status = ImportStatus
     FailureCode = ImportFailureCode
 

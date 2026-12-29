@@ -5,6 +5,7 @@ names, statement text or amounts. The views check the
 permission with `permission_classes` before calling these functions.
 """
 from typing import Any
+from uuid import UUID
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -19,7 +20,6 @@ from su_statements.constants.permissions import AUDIT
 from su_statements.constants.statement_fields import SCALAR_FIELDS
 from su_statements.models import StatementImport, StatementImportEvent
 from su_statements.repositories import events, imports
-from sucore.hashids import decode_id
 
 from .imports import get_issues
 
@@ -49,9 +49,9 @@ def list_all_imports(*, view: str) -> QuerySet[StatementImport]:
     return imports.list_by_status(VIEWS[view])
 
 
-def _find(public_id: str) -> StatementImport:
+def _find(uuid: str) -> StatementImport:
     try:
-        return imports.get_any(decode_id(public_id))
+        return imports.get_any(UUID(uuid))
     except (ValueError, StatementImport.DoesNotExist) as exc:
         raise NotFound(_('This import was not found.')) from exc
 
@@ -76,10 +76,10 @@ def _extraction_summary(item: StatementImport) -> dict[str, Any] | None:
     }
 
 
-def get_any_import(user: User, public_id: str) -> tuple[StatementImport, dict[str, Any]]:
+def get_any_import(user: User, uuid: str) -> tuple[StatementImport, dict[str, Any]]:
     """The import, and what is worked out for the detail page. `events` is None
     for users who may not see the audit history."""
-    item = _find(public_id)
+    item = _find(uuid)
     severities = [issue['severity'] for issue in get_issues(item)]
     return item, {
         'extraction': _extraction_summary(item),

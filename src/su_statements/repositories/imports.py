@@ -1,5 +1,6 @@
 from collections.abc import Iterable
 from datetime import datetime
+from uuid import UUID
 
 from django.db.models import Count, QuerySet
 
@@ -18,13 +19,13 @@ def list_for_account(account: MemberAccount) -> QuerySet[StatementImport]:
     return account.statement_imports.not_discarded().without_content()
 
 
-def get_for_account(account: MemberAccount, pk: int, *, lock: bool = False) -> StatementImport:
+def get_for_account(account: MemberAccount, uuid: UUID, *, lock: bool = False) -> StatementImport:
     """Raises DoesNotExist for another member's import. A lock needs a
     transaction, and is held until it ends."""
     imports = account.statement_imports.all()
     if lock:
         imports = imports.select_for_update(of=('self',))
-    return imports.get(pk=pk)
+    return imports.get(uuid=uuid)
 
 
 # The worker's queue. Call the lock functions inside a transaction.
@@ -61,8 +62,8 @@ def list_by_status(statuses: Iterable[str]) -> QuerySet[StatementImport]:
     return StatementImport.objects.with_status(statuses).select_related('account').without_content()
 
 
-def get_any(pk: int) -> StatementImport:
-    return StatementImport.objects.select_related('account').get(pk=pk)
+def get_any(uuid: UUID) -> StatementImport:
+    return StatementImport.objects.select_related('account').get(uuid=uuid)
 
 
 def count_by_status() -> dict[str, int]:

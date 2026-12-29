@@ -19,7 +19,6 @@ from su_accounts.constants.permissions import CHANGE_ACCOUNT, VIEW_ACCOUNT
 from su_statements.models import StatementImport, StatementImportEvent
 from su_statements.services import worker
 from su_statements.services.pdf_text import PdfTextError, read_pdf_text
-from sucore.hashids import decode_id
 
 from .pdfs import CLEAN, SAMPLES, UNCLEAR, make_pdf
 
@@ -54,7 +53,7 @@ class ImportTestCase(TestCase):
 
     def ready(self, lines: list[str] = CLEAN) -> dict[str, Any]:
         """Upload and process a statement, up to review."""
-        path = f"{URL}{self.upload(make_pdf(lines)).json()['public_id']}/"
+        path = f"{URL}{self.upload(make_pdf(lines)).json()['uuid']}/"
         call_command('process_imports', once=True)
         data: dict[str, Any] = self.client.get(path).json()
         self.assertEqual(data['status'], 'review_required')
@@ -62,7 +61,7 @@ class ImportTestCase(TestCase):
 
     def act(self, data: dict[str, Any], action: str, body: Any = None) -> Any:
         method = self.client.put if action == 'review' else self.client.post
-        return method(f"{URL}{data['public_id']}/{action}/", body or {}, format='json')
+        return method(f"{URL}{data['uuid']}/{action}/", body or {}, format='json')
 
     def review(self, data: dict[str, Any], **changes: Any) -> Any:
         return self.act(data, 'review', {
@@ -77,7 +76,7 @@ class ImportTestCase(TestCase):
 
 
 class UploadTests(ImportTestCase):
-    def test_upload_is_queued_with_a_hashid(self) -> None:
+    def test_upload_is_queued_with_a_uuid(self) -> None:
         response = self.upload()
 
         self.assertEqual(response.status_code, 201)
@@ -85,7 +84,7 @@ class UploadTests(ImportTestCase):
         self.assertEqual(data['status'], 'queued')
         self.assertNotIn('id', data)
         item = StatementImport.objects.get()
-        self.assertEqual(decode_id(data['public_id']), item.pk)
+        self.assertEqual(data['uuid'], str(item.uuid))
         self.assertNotIn('statement', item.file.name or '')
 
     def test_wrong_files_are_rejected_and_not_stored(self) -> None:
@@ -128,7 +127,7 @@ class AccessTests(ImportTestCase):
         self.client = self.make_member('other-synthetic')[2]
 
         self.assertEqual(self.client.get(URL).json(), [])
-        self.assertEqual(self.client.get(f"{URL}{data['public_id']}/").status_code, 404)
+        self.assertEqual(self.client.get(f"{URL}{data['uuid']}/").status_code, 404)
         self.assertEqual(self.review(data).status_code, 404)
         for action in ('retry', 'discard'):
             self.assertEqual(self.act(data, action).status_code, 404)
@@ -142,7 +141,7 @@ class AccessTests(ImportTestCase):
 
         self.assertEqual(self.client.get(URL).status_code, 404)
         self.assertEqual(self.upload().status_code, 404)
-        self.assertEqual(self.client.get(f"{URL}{data['public_id']}/").status_code, 404)
+        self.assertEqual(self.client.get(f"{URL}{data['uuid']}/").status_code, 404)
 
     def test_primary_keys_are_not_accepted(self) -> None:
         self.upload()
@@ -166,7 +165,7 @@ class AccessTests(ImportTestCase):
 
 class ProcessingTests(ImportTestCase):
     def failure_of(self, content: bytes) -> str:
-        path = f"{URL}{self.upload(content).json()['public_id']}/"
+        path = f"{URL}{self.upload(content).json()['uuid']}/"
         call_command('process_imports', once=True)
         data = self.client.get(path).json()
         self.assertEqual(data['status'], 'failed')
@@ -221,7 +220,7 @@ class ProcessingTests(ImportTestCase):
         call_command('process_imports', once=True)
 
         self.assertEqual((response.json()['status'], response.json()['failure']), ('queued', None))
-        events = self.client.get(f"{URL}{data['public_id']}/").json()['events']
+        events = self.client.get(f"{URL}{data['uuid']}/").json()['events']
         self.assertEqual([event['type'] for event in events], [
             'uploaded', 'processing_started', 'failed', 'retried', 'processing_started', 'extracted'])
         self.assertEqual([e['by_member'] for e in events], [True, False, False, True, False, False])
@@ -314,7 +313,7 @@ class ReviewTests(ImportTestCase):
             ({'transactions': data['reviewed']['transactions'] * 2}, 'duplicate:transactions.10'),
         ):
             with self.subTest(key=key):
-                data = self.client.get(f"{URL}{data['public_id']}/").json()
+                data = self.client.get(f"{URL}{data['uuid']}/").json()
                 original = data['normalised']
                 saved = self.review(data, **{**original, **changes}).json()
                 self.assertIn(key, self.keys(saved))

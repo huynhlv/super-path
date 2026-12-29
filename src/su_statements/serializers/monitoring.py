@@ -4,7 +4,6 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from su_statements.models import StatementImport, StatementImportEvent
-from sucore.hashids import encode_id
 
 from .imports import ImportEventSerializer, ImportSummarySerializer
 
@@ -16,7 +15,7 @@ class AdminImportSerializer(ImportSummarySerializer):
 
     class Meta(ImportSummarySerializer.Meta):
         fields: tuple[str, ...] = (
-            'public_id', 'member_reference', 'status', 'failure', 'attempts',
+            'uuid', 'member_reference', 'status', 'failure', 'attempts',
             'created_at', 'updated_at',
         )
         read_only_fields = fields
@@ -46,14 +45,11 @@ class AuditEventSerializer(ImportEventSerializer):
 class AuditTrailSerializer(AuditEventSerializer):
     """An event in the list for all imports, so it names its import."""
 
-    import_id = serializers.SerializerMethodField()
+    import_id = serializers.UUIDField(source='statement_import.uuid')
 
     class Meta(AuditEventSerializer.Meta):
         fields: tuple[str, ...] = ('import_id', *AuditEventSerializer.Meta.fields)
         read_only_fields = fields
-
-    def get_import_id(self, event: StatementImportEvent) -> str:
-        return encode_id(event.statement_import_id)
 
 
 class AdminImportDetailSerializer(AdminImportSerializer):

@@ -10,7 +10,6 @@ from su_statements.constants.statement_fields import (
 )
 from su_statements.entities.statement_values import StatementValues
 from su_statements.models import StatementImport, StatementImportEvent
-from sucore.hashids import encode_id
 
 
 class _AmountField(serializers.IntegerField):
@@ -62,17 +61,13 @@ class ConfirmSerializer(serializers.Serializer[Any]):
 
 
 class ImportSummarySerializer(serializers.ModelSerializer[StatementImport]):
-    public_id = serializers.SerializerMethodField()
     failure = serializers.SerializerMethodField()
 
     class Meta:
         model = StatementImport
         fields: tuple[str, ...] = (
-            'public_id', 'status', 'original_filename', 'created_at', 'failure')
+            'uuid', 'status', 'original_filename', 'created_at', 'failure')
         read_only_fields = fields
-
-    def get_public_id(self, item: StatementImport) -> str:
-        return encode_id(item.pk)
 
     def get_failure(self, item: StatementImport) -> dict[str, str] | None:
         if not item.failure_code:

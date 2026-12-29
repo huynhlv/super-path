@@ -35,7 +35,6 @@ jobs:
       POSTGRES_USER: ${{ secrets.CI_POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
       DJANGO_SECRET_KEY: ${{ secrets.CI_DJANGO_SECRET_KEY }}
-      HASHIDS_SALT: ${{ secrets.CI_HASHIDS_SALT }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

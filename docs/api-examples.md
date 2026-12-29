@@ -66,15 +66,15 @@ curl -s $B/member/imports/ -H "Authorization: Bearer $T" \
   -F file=@samples/synthetic-statement-2026-h1-unclear.pdf
 ```
 
-This returns `201` and a `public_id`. Once the worker has read the file:
+This returns `201` and a `uuid`. Once the worker has read the file:
 
 ```bash
-curl -s $B/member/imports/BqzeYEBAJ21W/ -H "Authorization: Bearer $T"
+curl -s $B/member/imports/0b6f3f0e-52c5-4c7e-9a55-6d2f4e1c8a37/ -H "Authorization: Bearer $T"
 ```
 
 ```json
 {
-  "public_id": "BqzeYEBAJ21W",
+  "uuid": "0b6f3f0e-52c5-4c7e-9a55-6d2f4e1c8a37",
   "status": "review_required",
   "original_filename": "synthetic-statement-2026-h1-unclear.pdf",
   "failure": null,
@@ -103,7 +103,7 @@ curl -s $B/member/imports/BqzeYEBAJ21W/ -H "Authorization: Bearer $T"
 Confirming it now is refused with `409`:
 
 ```bash
-curl -s $B/member/imports/BqzeYEBAJ21W/confirm/ -H "Authorization: Bearer $T" \
+curl -s $B/member/imports/0b6f3f0e-52c5-4c7e-9a55-6d2f4e1c8a37/confirm/ -H "Authorization: Bearer $T" \
   -H 'Content-Type: application/json' -d '{"revision": 1, "acknowledged_warnings": []}'
 ```
 
@@ -165,7 +165,7 @@ curl -s "$B/admin/imports/?view=failed" -H "Authorization: Bearer $T"
   "pages": 1,
   "results": [
     {
-      "public_id": "26zJYNGAKgkd",
+      "uuid": "c41d7a90-8e3b-4f62-b1d6-2a9f5e7c0b84",
       "member_reference": "6edf0783-5063-4c47-8486-ddb11c2b68bf",
       "status": "failed",
       "failure": {

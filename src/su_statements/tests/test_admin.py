@@ -37,15 +37,15 @@ class AdminTestCase(ImportTestCase):
         return client
 
     def failed_import(self) -> str:
-        public_id: str = self.upload(make_pdf(['Invoice', 'Total $20.00']), 'sarah.pdf').json()['public_id']
+        uuid: str = self.upload(make_pdf(['Invoice', 'Total $20.00']), 'sarah.pdf').json()['uuid']
         call_command('process_imports', once=True)
-        return public_id
+        return uuid
 
 
 class AdminAccessTests(AdminTestCase):
     def test_each_role_reaches_only_its_endpoints(self) -> None:
-        public_id = self.failed_import()
-        monitoring = [f'{ADMIN}imports/overview/', f'{ADMIN}imports/', f'{ADMIN}imports/{public_id}/']
+        uuid = self.failed_import()
+        monitoring = [f'{ADMIN}imports/overview/', f'{ADMIN}imports/', f'{ADMIN}imports/{uuid}/']
         audit = [f'{ADMIN}audit-events/']
         for client, monitor_status, audit_status in (
             (APIClient(), 401, 401),
@@ -65,11 +65,11 @@ class AdminAccessTests(AdminTestCase):
         self.assertEqual(len(self.admin.get(url).json()['events']), 3)
 
     def test_administrators_cannot_use_member_endpoints(self) -> None:
-        public_id = self.failed_import()
+        uuid = self.failed_import()
 
         self.assertEqual(self.admin.get('/api/v1/member/account/').status_code, 404)
-        self.assertEqual(self.admin.get(f'/api/v1/member/imports/{public_id}/').status_code, 404)
-        self.assertEqual(self.admin.post(f'/api/v1/member/imports/{public_id}/retry/').status_code, 404)
+        self.assertEqual(self.admin.get(f'/api/v1/member/imports/{uuid}/').status_code, 404)
+        self.assertEqual(self.admin.post(f'/api/v1/member/imports/{uuid}/retry/').status_code, 404)
 
     def test_monitoring_is_read_only(self) -> None:
         for method in ('post', 'put', 'patch', 'delete'):
@@ -83,7 +83,7 @@ class AdminAccessTests(AdminTestCase):
 
         text = json.dumps([
             self.admin.get(f'{ADMIN}{path}').json()
-            for path in ('imports/overview/', 'imports/', f"imports/{data['public_id']}/", 'audit-events/')
+            for path in ('imports/overview/', 'imports/', f"imports/{data['uuid']}/", 'audit-events/')
         ])
 
         for secret in (
@@ -106,14 +106,14 @@ class AdminAccessTests(AdminTestCase):
 
 class AdminMonitoringTests(AdminTestCase):
     def test_a_failure_can_be_diagnosed(self) -> None:
-        public_id = self.failed_import()
+        uuid = self.failed_import()
 
         overview = self.admin.get(f'{ADMIN}imports/overview/').json()
         self.assertEqual(overview['counts']['failed'], 1)
         self.assertEqual(
             [(row['code'], row['count']) for row in overview['failures']], [('not_a_statement', 1)])
 
-        data = self.admin.get(f'{ADMIN}imports/{public_id}/').json()
+        data = self.admin.get(f'{ADMIN}imports/{uuid}/').json()
         self.assertEqual((data['status'], data['attempts']), ('failed', 1))
         self.assertEqual(data['failure']['code'], 'not_a_statement')
         self.assertTrue(data['file_stored'])
@@ -129,7 +129,7 @@ class AdminMonitoringTests(AdminTestCase):
     def test_an_incomplete_review_shows_what_is_open(self) -> None:
         data = self.ready([line for line in CLEAN if not line.startswith('Fees')])
 
-        detail = self.admin.get(f"{ADMIN}imports/{data['public_id']}/").json()
+        detail = self.admin.get(f"{ADMIN}imports/{data['uuid']}/").json()
 
         self.assertGreater(detail['open_issues']['errors'], 0)
         fields = {field['name']: field['found'] for field in detail['extraction']['fields']}
@@ -140,11 +140,11 @@ class AdminMonitoringTests(AdminTestCase):
 
     def test_views_filter_by_status(self) -> None:
         failed = self.failed_import()
-        waiting = self.upload().json()['public_id']
+        waiting = self.upload().json()['uuid']
 
         def ids(view: str) -> list[str]:
             rows = self.admin.get(f'{ADMIN}imports/?view={view}').json()['results']
-            return [row['public_id'] for row in rows]
+            return [row['uuid'] for row in rows]
 
         self.assertEqual(ids('all'), [waiting, failed])
         self.assertEqual(ids('failed'), [failed])
@@ -180,6 +180,7 @@ class AdminMonitoringTests(AdminTestCase):
         last = self.admin.get(f'{ADMIN}audit-events/', {'cursor': first['next']}).json()
 
         self.assertEqual((len(first['results']), len(last['results'])), (PAGE, 1))
+        self.assertEqual(first['results'][0]['import_id'], str(item.uuid))
         position = parse_qs(b64decode(first['next']).decode())['p'][0]
         self.assertIsNotNone(parse_datetime(position))
 

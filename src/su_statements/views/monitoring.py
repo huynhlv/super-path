@@ -16,14 +16,14 @@ from sucore.requests import AuthenticatedRequest
 
 class AdminImportViewSet(ViewSet):
     permission_classes = [IsAuthenticated, CanMonitorImports]
-    lookup_field = 'public_id'
+    lookup_field = 'uuid'
 
     def list(self, request: AuthenticatedRequest) -> Response:
         rows = monitoring.list_all_imports(view=request.query_params.get('view', 'all'))
         return paged_response(request, rows, AdminImportSerializer)
 
-    def retrieve(self, request: AuthenticatedRequest, public_id: str) -> Response:
-        item, context = monitoring.get_any_import(request.user, public_id)
+    def retrieve(self, request: AuthenticatedRequest, uuid: str) -> Response:
+        item, context = monitoring.get_any_import(request.user, uuid)
         return Response(AdminImportDetailSerializer(item, context=context).data)
 
     @action(detail=False, methods=['get'])

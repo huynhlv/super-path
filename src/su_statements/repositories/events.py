@@ -19,4 +19,6 @@ def list_for_import(item: StatementImport) -> list[StatementImportEvent]:
 
 
 def list_all() -> QuerySet[StatementImportEvent]:
-    return StatementImportEvent.objects.newest_first()
+    return StatementImportEvent.objects.select_related('statement_import').only(
+        'uuid', 'type', 'actor_id', 'details', 'created_at', 'statement_import__uuid',
+    ).newest_first()

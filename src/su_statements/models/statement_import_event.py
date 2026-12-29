@@ -3,13 +3,14 @@ from typing import Any
 from django.conf import settings
 from django.db import models
 
+from su_accounts.models.base import UUIDModel
 from su_statements.constants.imports import ImportEventType
 from su_statements.managers.statement_import_event import StatementImportEventQuerySet
 
 from .statement_import import StatementImport
 
 
-class StatementImportEvent(models.Model):
+class StatementImportEvent(UUIDModel):
     """Append-only audit history. `details` never holds statement values."""
 
     Type = ImportEventType

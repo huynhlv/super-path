@@ -16,18 +16,9 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from su_auth.models import AuthSession, LoginAttempt
 from su_auth.repositories.session_cache import remember_active
-from sucore.hashids import decode_id, encode_id
 
 if TYPE_CHECKING:
     from django.test.client import _MonkeyPatchedWSGIResponse
-
-
-class HashidsTests(TestCase):
-    def test_round_trip_does_not_expose_database_values(self) -> None:
-        public_id = encode_id(42)
-
-        self.assertNotIn('42', public_id)
-        self.assertEqual(decode_id(public_id), 42)
 
 
 class JwtAuthenticationTests(TestCase):
