@@ -74,7 +74,7 @@ Browser errors and failed requests are printed at the end of every run.
 ```bash
 B=http://localhost:8100/api/v1
 T=$(curl -s $B/auth/login/ -H 'Content-Type: application/json' \
-  -d '{"username":"sarah-synthetic","password":"Synthetic-Password-123"}' \
+  -d "{\"username\":\"sarah-synthetic\",\"password\":\"$(cat .claude/skills/run-super-path/.run/demo-password)\"}" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["access"])')
 curl -s $B/member/account/ -H "Authorization: Bearer $T"
 curl -s "$B/member/transactions/?category=fee" -H "Authorization: Bearer $T"
@@ -116,6 +116,8 @@ Frontend tests render the review and calculator forms only; use the driver for o
   not work on them; use `filter`, `lang` or `select`.
 - **Every driver run is a new browser.** Put `login` in each script. Labels follow
   the language, so after `lang "Tiếng Việt"` use Vietnamese labels in `filter`.
+- **The seeded users' password is random.** `stack.sh up` writes it to `.run/demo-password`, and
+  `login` reads it. For another server, set `DEMO_PASSWORD`, or register a member at `/register`.
 - **To test a failed sign-in, do not use `login`** (it waits for the table and times
   out). Use `nav`, `fill #username x`, `fill #password y`,
   `click button[type=submit]`, `text [role=alert]`.

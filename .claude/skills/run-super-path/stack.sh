@@ -27,6 +27,8 @@ export NEXT_PUBLIC_API_BASE_URL="$API_URL"
 
 # Real environment variables win over super-path-be/.env.
 export STATEMENT_STORAGE_DIR="$RUN/statements"
+# A random password for the seeded users, made by `up`.
+[[ -f "$RUN/demo-password" ]] && export DEMO_PASSWORD="$(cat "$RUN/demo-password")"
 manage() { (cd "$BE" && POSTGRES_DB="$DB" "$PY" src/manage.py "$@"); }
 
 # Run one SQL statement from the server's maintenance database.
@@ -76,6 +78,8 @@ case "${1:-}" in
       admin_sql "CREATE DATABASE $DB" >/dev/null
     fi
     manage migrate -v 0
+    (umask 077; openssl rand -hex 16 >"$RUN/demo-password")
+    export DEMO_PASSWORD="$(cat "$RUN/demo-password")"
     manage seed_demo
     manage seed_admins
     NEXT_CMD=dev
@@ -103,7 +107,7 @@ case "${1:-}" in
   down)
     stop web next; stop worker process_imports; stop api runserver
     admin_sql "DROP DATABASE IF EXISTS $DB WITH (FORCE)" >/dev/null && echo "dropped $DB"
-    rm -rf "$RUN/statements"
+    rm -rf "$RUN/statements" "$RUN/demo-password"
     ;;
   status)
     for n in api worker web; do alive $n && echo "$n up ($(cat "$RUN/$n.pid"))" || echo "$n down"; done

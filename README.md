@@ -18,20 +18,24 @@ With Docker running:
 docker compose up --build --wait
 ```
 
-Open `http://localhost:3000` in Chrome or Firefox (Safari does not keep secure cookies over plain HTTP) and sign in. The password is always `Synthetic-Password-123`.
+Open `http://localhost:3000` in Chrome or Firefox (Safari does not keep secure cookies over plain HTTP) and choose **Create an account**. It is free and needs only a username and a password. Do not use real personal details.
 
-| Username | What to see |
-|---|---|
-| `sarah-synthetic` | A member: account, statement import, calculator |
-| `admin-synthetic` | An administrator: import monitoring and audit history |
+A new account is empty. To fill it, open **Statements** and upload `super-path-be/samples/synthetic-statement-2025-h2.pdf`.
 
-To try an import, upload `super-path-be/samples/synthetic-statement-2025-h2.pdf`. Every start resets Sarah's account. `docker compose down --volumes` removes everything. Set `WEB_PORT` if port 3000 is taken.
+To see the administration pages, create the demo administrators with a password of your choice, then sign in as `admin-synthetic`:
+
+```bash
+docker compose exec -e DEMO_PASSWORD='<your password>' api python src/manage.py seed_admins
+```
+
+`docker compose down --volumes` removes everything. Set `WEB_PORT` if port 3000 is taken.
 
 To work on the code, follow the README of [the back end](super-path-be/README.md) and [the front end](super-path-fe/README.md).
 
 ## Key Features
 
 ### 1. Member Dashboard
+- Create a free account with a username and password.
 - View current superannuation account balance.
 - Track employer contributions and investment earnings.
 - Review fees and insurance premiums.

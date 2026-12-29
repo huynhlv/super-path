@@ -3,7 +3,7 @@
 #   docker compose up --build --wait      then open http://localhost:3000
 #   docker compose down --volumes         removes it and its data
 #
-# It uses the development settings, because the demo accounts have a public password.
+# It uses the development settings, because it runs over plain HTTP.
 # The images use the production settings by default. To work on the code, see the
 # README of each project instead.
 name: superpath-demo
@@ -45,10 +45,10 @@ services:
     image: redis:8
     command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
 
-  # Runs once at every start. It resets the demo member's account.
+  # Runs once at every start.
   setup:
     <<: *backend
-    command: sh -c "python src/manage.py migrate && python src/manage.py seed_demo && python src/manage.py seed_admins"
+    command: python src/manage.py migrate
     depends_on:
       postgres:
         condition: service_healthy

@@ -37,9 +37,14 @@ async function select(trigger, label) {
   await page.getByRole('listbox').waitFor({ state: 'hidden' })
 }
 
+// `stack.sh up` makes a new one each time. Set DEMO_PASSWORD for another server.
+function demoPassword() {
+  return process.env.DEMO_PASSWORD ?? readFileSync(join(RUN, 'demo-password'), 'utf8').trim()
+}
+
 const commands = {
   nav: async (path = '/') => { await page.goto(new URL(path, BASE).href); return page.url() },
-  login: async (user = 'sarah-synthetic', password = 'Synthetic-Password-123') => {
+  login: async (user = 'sarah-synthetic', password = demoPassword()) => {
     await page.goto(BASE)
     await page.fill('#username', user)
     await page.fill('#password', password)
