@@ -45,8 +45,8 @@ Every `su_*` app has the same folders. One that is not needed yet is an empty pa
 | `models/` | One file per model |
 | `repositories/` | Database reads, writes and row locks, built on the managers |
 | `validations/` | Checks that accept or refuse input |
-| `services/` | Business rules, permission checks and transactions. Calls repositories, not `Model.objects` |
-| `serializers/`, `views/` | API input, output and endpoints |
+| `services/` | Business rules and transactions. Calls repositories, not `Model.objects` |
+| `serializers/`, `views/` | API input, output and endpoints. Views check permissions |
 | `management/commands/`, `migrations/`, `tests/` | As usual in Django |
 
 Only `models/__init__.py` re-exports names; import everything else from its own module. `su_statements/services/pdf_text.py` also runs as a separate process without Django, so the `__init__.py` files above it must stay empty.
@@ -196,4 +196,4 @@ uv run python src/manage.py test su_accounts su_statements su_projections sucore
 
 ## Boundary
 
-Database primary keys remain internal. API routes and response identifiers expose Hashids. Authentication and permission checks must occur at endpoint and service boundaries.
+Database primary keys remain internal. API routes and response identifiers expose Hashids. Every endpoint requires sign-in. Views check permissions with `permission_classes`, using the classes in each app's `permissions.py`; services expect that to have happened. Member services are given the member's account and only look inside it.

@@ -134,6 +134,16 @@ class AccessTests(ImportTestCase):
             self.assertEqual(self.act(data, action).status_code, 404)
         self.assertEqual(self.confirm(data).status_code, 404)
 
+    def test_a_member_account_is_needed(self) -> None:
+        data = self.ready()
+        self.assertEqual(APIClient().get(URL).status_code, 401)
+        self.client = APIClient()
+        self.client.force_authenticate(get_user_model().objects.create_user('no-account'))
+
+        self.assertEqual(self.client.get(URL).status_code, 404)
+        self.assertEqual(self.upload().status_code, 404)
+        self.assertEqual(self.client.get(f"{URL}{data['public_id']}/").status_code, 404)
+
     def test_primary_keys_are_not_accepted(self) -> None:
         self.upload()
         pk = StatementImport.objects.get().pk

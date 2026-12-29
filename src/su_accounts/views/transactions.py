@@ -1,29 +1,26 @@
-from django.utils.translation import gettext as _
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from su_accounts.permissions import CanViewAccount
+from su_accounts.requests import MemberRequest
 from su_accounts.serializers.transactions import TransactionSerializer
 from su_accounts.services.transactions import get_member_transactions
 from su_accounts.validations.transaction_filters import InvalidTransactionFilter
-from sucore.requests import AuthenticatedRequest
 
 
 class TransactionListView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, CanViewAccount]
 
-    def get(self, request: AuthenticatedRequest) -> Response:
+    def get(self, request: MemberRequest) -> Response:
         try:
             transactions = get_member_transactions(
-                request.user,
+                request.member_account,
                 category=request.query_params.get('category'),
                 start=request.query_params.get('start'),
                 end=request.query_params.get('end'),
             )
         except InvalidTransactionFilter as exc:
             return Response({'detail': str(exc)}, status=400)
-
-        if transactions is None:
-            return Response({'detail': _('No member account is available.')}, status=404)
 
         return Response(TransactionSerializer(transactions, many=True).data)

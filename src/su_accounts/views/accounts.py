@@ -1,21 +1,18 @@
-from django.utils.translation import gettext as _
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from su_accounts.permissions import CanViewAccount
+from su_accounts.requests import MemberRequest
 from su_accounts.serializers.accounts import MemberAccountSerializer
-from su_accounts.services.accounts import get_account_totals, get_member_account
-from sucore.requests import AuthenticatedRequest
+from su_accounts.services.accounts import get_account_totals
 
 
 class MemberAccountView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, CanViewAccount]
 
-    def get(self, request: AuthenticatedRequest) -> Response:
-        account = get_member_account(request.user)
-        if account is None:
-            return Response({'detail': _('No member account is available.')}, status=404)
-
+    def get(self, request: MemberRequest) -> Response:
+        account = request.member_account
         serializer = MemberAccountSerializer(account, context={
             'request': request,
             'totals': get_account_totals(account),

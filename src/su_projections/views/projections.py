@@ -4,23 +4,25 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from su_accounts.permissions import CanViewAccount
+from su_accounts.requests import MemberRequest
 from su_projections.serializers.projections import ProjectionSerializer, StartingPointSerializer
 from su_projections.services import projections
-from sucore.requests import AuthenticatedRequest
 
 
 class ProjectionView(APIView):
     """GET suggests inputs from the member's account. POST calculates; nothing
     is saved."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, CanViewAccount]
 
-    def get(self, request: AuthenticatedRequest) -> Response:
-        return Response(StartingPointSerializer(projections.get_starting_point(request.user)).data)
+    def get(self, request: MemberRequest) -> Response:
+        starting_point = projections.get_starting_point(request.member_account)
+        return Response(StartingPointSerializer(starting_point).data)
 
-    def post(self, request: AuthenticatedRequest) -> Response:
+    def post(self, request: MemberRequest) -> Response:
         serializer = ProjectionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         member, scenarios = serializer.to_inputs()
-        results = projections.compare_scenarios(request.user, member, scenarios)
+        results = projections.compare_scenarios(member, scenarios)
         return Response({'scenarios': [asdict(result) for result in results]})

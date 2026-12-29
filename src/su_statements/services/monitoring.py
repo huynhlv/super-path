@@ -1,13 +1,13 @@
 """Read-only monitoring of every member's imports.
 
 Administrators see how imports are going, not what is in them: no names, file
-names, statement text or amounts. Each function checks its own permission.
+names, statement text or amounts. The views check the
+permission with `permission_classes` before calling these functions.
 """
 from typing import Any, TypeVar
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.exceptions import PermissionDenied
 from django.core.paginator import Page, Paginator
 from django.db.models import Model, QuerySet
 from django.utils import timezone
@@ -16,7 +16,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from su_statements.constants.imports import ImportFailureCode, ImportStatus
 from su_statements.constants.monitoring import PAGE_SIZE, VIEWS
-from su_statements.constants.permissions import AUDIT, MONITOR
+from su_statements.constants.permissions import AUDIT
 from su_statements.constants.statement_fields import SCALAR_FIELDS
 from su_statements.models import StatementImport, StatementImportEvent
 from su_statements.repositories import events, imports
@@ -27,18 +27,12 @@ from .imports import get_issues
 M = TypeVar('M', bound=Model)
 
 
-def _require(user: User, permission: str) -> None:
-    if not user.has_perm(permission):
-        raise PermissionDenied
-
-
 def _page(rows: QuerySet[M], number: str | None) -> Page[M]:
     """The requested page, or the nearest one that exists."""
     return Paginator(rows, PAGE_SIZE).get_page(number)
 
 
-def get_overview(user: User) -> dict[str, Any]:
-    _require(user, MONITOR)
+def get_overview() -> dict[str, Any]:
     counts = imports.count_by_status()
     oldest = imports.find_longest_waiting()
     waiting_since = oldest.updated_at if oldest else None
@@ -57,8 +51,7 @@ def get_overview(user: User) -> dict[str, Any]:
     }
 
 
-def list_all_imports(user: User, *, view: str, page: str | None) -> Page[StatementImport]:
-    _require(user, MONITOR)
+def list_all_imports(*, view: str, page: str | None) -> Page[StatementImport]:
     if view not in VIEWS:
         raise ValidationError({'detail': _('Unknown view.')})
     return _page(imports.list_by_status(VIEWS[view]), page)
@@ -94,7 +87,6 @@ def _extraction_summary(item: StatementImport) -> dict[str, Any] | None:
 def get_any_import(user: User, public_id: str) -> tuple[StatementImport, dict[str, Any]]:
     """The import, and what is worked out for the detail page. `events` is None
     for users who may not see the audit history."""
-    _require(user, MONITOR)
     item = _find(public_id)
     severities = [issue['severity'] for issue in get_issues(item)]
     return item, {
@@ -105,6 +97,5 @@ def get_any_import(user: User, public_id: str) -> tuple[StatementImport, dict[st
     }
 
 
-def list_audit_events(user: User, *, page: str | None) -> Page[StatementImportEvent]:
-    _require(user, AUDIT)
+def list_audit_events(*, page: str | None) -> Page[StatementImportEvent]:
     return _page(events.list_all(), page)

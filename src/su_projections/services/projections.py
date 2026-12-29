@@ -1,9 +1,7 @@
-from django.contrib.auth.models import User
 from django.utils.translation import gettext as _
-from rest_framework.exceptions import NotFound
 
 from su_accounts.models import MemberAccount
-from su_accounts.services.accounts import get_account_totals, get_member_account
+from su_accounts.services.accounts import get_account_totals
 from su_projections.constants import rules
 from su_projections.entities.projection import (
     Member,
@@ -26,13 +24,6 @@ TOTALS = (
 )
 
 
-def _require_account(user: User) -> MemberAccount:
-    account = get_member_account(user)
-    if account is None:
-        raise NotFound(_('No member account is available.'))
-    return account
-
-
 def _annual_costs(account: MemberAccount) -> int:
     """Fees and insurance premiums of the current statement period, scaled to a
     year. Transactions record them as negative amounts."""
@@ -44,8 +35,7 @@ def _annual_costs(account: MemberAccount) -> int:
     return (costs * 365 * 2 + days) // (days * 2)  # Rounds half up.
 
 
-def get_starting_point(user: User) -> StartingPoint:
-    account = _require_account(user)
+def get_starting_point(account: MemberAccount) -> StartingPoint:
     return StartingPoint(
         current_balance_cents=account.closing_balance_cents,
         balance_date=account.statement_period_end,
@@ -78,11 +68,8 @@ def _warnings(scenario: Scenario, first: ProjectionYear) -> list[ProjectionWarni
     return warnings
 
 
-def compare_scenarios(
-    user: User, member: Member, scenarios: list[Scenario],
-) -> list[ScenarioResult]:
+def compare_scenarios(member: Member, scenarios: list[Scenario]) -> list[ScenarioResult]:
     """Project each scenario and compare it with the first one."""
-    _require_account(user)
     results: list[ScenarioResult] = []
     for scenario in scenarios:
         years = project(member, scenario)
