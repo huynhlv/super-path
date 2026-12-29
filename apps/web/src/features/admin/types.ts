@@ -18,7 +18,7 @@ export interface Overview {
 
 /** Never holds a name, a file name, or anything read from the statement. */
 export interface AdminImport
-  extends Pick<ImportSummary, 'public_id' | 'status' | 'failure' | 'created_at'> {
+  extends Pick<ImportSummary, 'uuid' | 'status' | 'failure' | 'created_at'> {
   member_reference: ResourceId
   attempts: number
   updated_at: string

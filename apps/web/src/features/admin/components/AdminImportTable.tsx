@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ImportStatusBadge } from '@/features/imports/components/ImportStatusBadge'
 import { ScrollTable } from '@/features/paging/ScrollTable'
 import type { CursorPage } from '@/lib/paging'
+import { shortUuid } from '@/lib/uuid'
 import { loadImports } from '../actions'
 import type { AdminImport, ImportView } from '../types'
 
@@ -25,10 +26,10 @@ export function AdminImportTable({ view, firstPage }: AdminImportTableProps) {
       render: (item) => (
         <>
           <Link
-            href={`/admin/imports/${item.public_id}`}
+            href={`/admin/imports/${item.uuid}`}
             className="font-mono font-medium underline underline-offset-4"
           >
-            {item.public_id}
+            {shortUuid(item.uuid)}
           </Link>
           {item.failure && (
             <p className="mt-1 text-xs text-muted-foreground">{item.failure.message}</p>
@@ -45,8 +46,7 @@ export function AdminImportTable({ view, firstPage }: AdminImportTableProps) {
       id: 'member',
       header: t('Member reference'),
       cellClassName: 'font-mono text-xs text-muted-foreground',
-      // Enough to tell members apart; the import's own page shows all of it.
-      render: (item) => item.member_reference.slice(0, 8),
+      render: (item) => shortUuid(item.member_reference),
     },
     {
       id: 'attempts',
@@ -76,7 +76,7 @@ export function AdminImportTable({ view, firstPage }: AdminImportTableProps) {
       columns={columns}
       firstPage={firstPage}
       loadPage={loadPage}
-      getRowKey={(item) => item.public_id}
+      getRowKey={(item) => item.uuid}
       emptyTitle={t('No imports here')}
       emptyDescription={t('There are no imports with this status.')}
     />

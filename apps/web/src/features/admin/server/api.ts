@@ -4,6 +4,7 @@ import { memberApi } from '@/features/auth/server/member-api'
 import type { ApiResult } from '@/features/auth/server/member-api'
 import { withQuery } from '@/lib/paging'
 import type { CursorPage } from '@/lib/paging'
+import { isUuid } from '@/lib/uuid'
 import type {
   AdminImport,
   AdminImportDetail,
@@ -19,10 +20,10 @@ export const listAllImports = cache((view: ImportView, cursor?: string) =>
 )
 
 export const getAnyImport = cache(
-  async (publicId: string): Promise<ApiResult<AdminImportDetail>> => {
+  async (uuid: string): Promise<ApiResult<AdminImportDetail>> => {
     // Comes from the address bar, so it must not reach other API paths.
-    if (!/^[a-zA-Z0-9]+$/.test(publicId)) return { ok: false, status: 404 }
-    return memberApi(`/admin/imports/${publicId}/`)
+    if (!isUuid(uuid)) return { ok: false, status: 404 }
+    return memberApi(`/admin/imports/${uuid}/`)
   },
 )
 

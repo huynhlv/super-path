@@ -33,7 +33,7 @@ export default async function AdminImportPage({
         </Link>
         <SuPageHeader
           className="wrap-anywhere"
-          title={t('Import {{id}}', { id: item.public_id })}
+          title={t('Import {{id}}', { id: item.uuid })}
           actions={<ImportStatusBadge status={item.status} />}
         />
       </div>

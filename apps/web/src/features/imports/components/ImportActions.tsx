@@ -5,12 +5,12 @@ import { discardAction, retryAction } from '../actions'
 import type { ImportStatus } from '../types'
 
 export interface ImportActionsProps {
-  publicId: string
+  uuid: string
   status: ImportStatus
 }
 
 /** Ways out of an import that is not finished. */
-export function ImportActions({ publicId, status }: ImportActionsProps) {
+export function ImportActions({ uuid, status }: ImportActionsProps) {
   const { t } = useI18n()
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
@@ -21,7 +21,7 @@ export function ImportActions({ publicId, status }: ImportActionsProps) {
 
   const run = (action: typeof retryAction) =>
     startTransition(async () => {
-      setError((await action(publicId)).error)
+      setError((await action(uuid)).error)
     })
 
   return (

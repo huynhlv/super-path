@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ScrollTable } from '@/features/paging/ScrollTable'
 import type { CursorPage } from '@/lib/paging'
+import { shortUuid } from '@/lib/uuid'
 import { loadAuditEvents } from '../actions'
 import type { AuditTrailEvent } from '../types'
 import { auditColumns } from './audit-columns'
@@ -20,7 +21,7 @@ export function AuditTable({ firstPage }: { firstPage: CursorPage<AuditTrailEven
           href={`/admin/imports/${event.import_id}`}
           className="font-mono underline underline-offset-4"
         >
-          {event.import_id}
+          {shortUuid(event.import_id)}
         </Link>
       ),
     },
@@ -34,7 +35,7 @@ export function AuditTable({ firstPage }: { firstPage: CursorPage<AuditTrailEven
       columns={columns}
       firstPage={firstPage}
       loadPage={loadAuditEvents}
-      // Events have no public identifier, and rows are only ever added at the end.
+      // The API returns no identifier for events, and rows are only ever added at the end.
       getRowKey={(_event, index) => String(index)}
       emptyTitle={t('Nothing has happened yet')}
     />

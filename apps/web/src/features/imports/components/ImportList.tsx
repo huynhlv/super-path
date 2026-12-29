@@ -21,7 +21,7 @@ export async function ImportList() {
       render: (item) => (
         <>
           <Link
-            href={`/imports/${item.public_id}`}
+            href={`/imports/${item.uuid}`}
             className="font-medium underline underline-offset-4"
           >
             {item.original_filename}
@@ -50,7 +50,7 @@ export async function ImportList() {
       caption={t('Your imports')}
       columns={columns}
       data={result.data}
-      getRowKey={(item) => item.public_id}
+      getRowKey={(item) => item.uuid}
       emptyTitle={t('No statements imported yet')}
       emptyDescription={t('Upload a statement PDF to get started.')}
     />

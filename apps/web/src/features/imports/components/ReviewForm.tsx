@@ -67,7 +67,7 @@ export function ReviewForm({ item }: { item: ReviewableImport }) {
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveReviewAction(saved.public_id, saved.revision, values)
+      const result = await saveReviewAction(saved.uuid, saved.revision, values)
       if (result.error !== undefined) {
         setMessage({ tone: 'error', text: result.error })
       } else if (isReviewable(result.item)) {
@@ -80,7 +80,7 @@ export function ReviewForm({ item }: { item: ReviewableImport }) {
 
   const confirm = () =>
     startTransition(async () => {
-      const result = await confirmAction(saved.public_id, saved.revision, acknowledged)
+      const result = await confirmAction(saved.uuid, saved.revision, acknowledged)
       if (result.error !== undefined) setMessage({ tone: 'error', text: result.error })
     })
 

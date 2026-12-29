@@ -23,7 +23,7 @@ SuperPath is a portfolio project. These are deliberate or known, not surprises.
 
 ## Identifiers
 
-- Imports use Hashids. Accounts and transactions use random UUIDs. Neither exposes a database key.
+- Every public identifier is a random UUID. Primary keys are still integers, and are never exposed.
 
 ## Quality
 

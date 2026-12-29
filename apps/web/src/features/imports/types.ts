@@ -51,7 +51,7 @@ export interface ImportIssue {
 }
 
 export interface ImportSummary {
-  public_id: ResourceId
+  uuid: ResourceId
   status: ImportStatus
   original_filename: string
   created_at: string

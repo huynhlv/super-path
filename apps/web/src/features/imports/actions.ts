@@ -37,27 +37,27 @@ export async function uploadAction(
   if (!(file instanceof File) || !file.size) return { error: t('Choose a PDF file.') }
   const result = await describe(uploadStatement(file))
   if (result.error !== undefined) return { error: result.error }
-  redirect(`/imports/${result.item.public_id}`)
+  redirect(`/imports/${result.item.uuid}`)
 }
 
 export async function saveReviewAction(
-  publicId: string,
+  uuid: string,
   revision: number,
   values: StatementValues,
 ): Promise<ImportActionResult> {
-  const result = await describe(saveReview(publicId, { revision, values }))
+  const result = await describe(saveReview(uuid, { revision, values }))
   // Also updates the history below the form.
   if (result.error === undefined) refresh()
   return result
 }
 
 export async function confirmAction(
-  publicId: string,
+  uuid: string,
   revision: number,
   acknowledgedWarnings: string[],
 ): Promise<ImportActionResult> {
   const result = await describe(
-    confirmImport(publicId, {
+    confirmImport(uuid, {
       revision,
       acknowledged_warnings: acknowledgedWarnings,
     }),
@@ -66,15 +66,15 @@ export async function confirmAction(
   return result
 }
 
-export async function retryAction(publicId: string): Promise<{ error: string }> {
-  const result = await describe(retryImport(publicId))
+export async function retryAction(uuid: string): Promise<{ error: string }> {
+  const result = await describe(retryImport(uuid))
   if (result.error !== undefined) return { error: result.error }
   refresh()
   return { error: '' }
 }
 
-export async function discardAction(publicId: string): Promise<{ error: string }> {
-  const result = await describe(discardImport(publicId))
+export async function discardAction(uuid: string): Promise<{ error: string }> {
+  const result = await describe(discardImport(uuid))
   if (result.error !== undefined) return { error: result.error }
   redirect('/imports')
 }

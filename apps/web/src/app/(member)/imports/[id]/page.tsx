@@ -67,7 +67,7 @@ export default async function ImportPage({ params }: PageProps<'/imports/[id]'>)
         />
       </div>
       <ImportBody item={item} />
-      <ImportActions publicId={item.public_id} status={item.status} />
+      <ImportActions uuid={item.uuid} status={item.status} />
       <ImportHistory events={item.events} />
     </>
   )
