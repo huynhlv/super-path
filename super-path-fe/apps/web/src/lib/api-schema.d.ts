@@ -700,7 +700,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditTrailPage"][];
+                    "application/json": components["schemas"]["AuditTrailPage"];
                 };
             };
         };
@@ -723,7 +723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminImportPage"][];
+                    "application/json": components["schemas"]["AdminImportPage"];
                 };
             };
         };
@@ -1094,7 +1094,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TransactionPage"][];
+                    "application/json": components["schemas"]["TransactionPage"];
                 };
             };
         };

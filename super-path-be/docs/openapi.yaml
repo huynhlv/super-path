@@ -22,9 +22,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AuditTrailPage'
+                $ref: '#/components/schemas/AuditTrailPage'
           description: ''
   /api/v1/admin/imports/:
     get:
@@ -54,9 +52,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AdminImportPage'
+                $ref: '#/components/schemas/AdminImportPage'
           description: ''
   /api/v1/admin/imports/{uuid}/:
     get:
@@ -416,9 +412,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TransactionPage'
+                $ref: '#/components/schemas/TransactionPage'
           description: ''
 components:
   schemas:

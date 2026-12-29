@@ -4,7 +4,7 @@ from urllib.parse import parse_qs, urlsplit
 from django.core.exceptions import ValidationError as InvalidValue
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
-from drf_spectacular.utils import OpenApiParameter, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema_serializer, inline_serializer
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.pagination import Cursor, CursorPagination
@@ -53,7 +53,7 @@ def paged_response(
 
 def page_schema(serializer: type[BaseSerializer[Any]]) -> serializers.Serializer[Any]:
     """What `paged_response` returns, for the API schema."""
-    return inline_serializer(
+    page = inline_serializer(
         name=f"{serializer.__name__.removesuffix('Serializer')}Page",
         fields={
             'next': serializers.CharField(allow_null=True),
@@ -61,3 +61,6 @@ def page_schema(serializer: type[BaseSerializer[Any]]) -> serializers.Serializer
             'results': serializer(many=True),
         },
     )
+    # Otherwise an action called `list` is described as returning a list of pages.
+    extend_schema_serializer(many=False)(type(page))
+    return page
