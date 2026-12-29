@@ -75,11 +75,11 @@ This project demonstrates practical software engineering skills in:
 
 ## Repository Structure
 
-This repository holds the overview, plans and agent guidance. The front end and back end are separate repositories, cloned into this folder:
+The front end and back end live in this repository as separate projects, each with its own dependencies, tests and CI workflow:
 
 - [`super-path-fe/`](super-path-fe/README.md): Next.js, React, TypeScript, Tailwind CSS, and Shadcn UI. The Next.js server handles sign-in.
 - [`super-path-be/`](super-path-be/README.md): Django REST Framework and PostgreSQL.
-- [Architecture](docs/architecture.md): repository boundaries, API contracts, JWT, UUIDs, and ACL rules.
+- [Architecture](docs/architecture.md): project boundaries, API contracts, JWT, UUIDs, and ACL rules.
 - [Data flow](super-path-be/docs/architecture.md) and [API examples](super-path-be/docs/api-examples.md)
 - [Demo script](super-path-fe/docs/demo.md) and [known limitations](super-path-fe/docs/known-limitations.md)
 

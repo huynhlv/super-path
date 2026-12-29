@@ -1,13 +1,13 @@
 # SuperPath Architecture
 
-## Repository Boundary
+## Project Boundary
 
-SuperPath is split into two independent repositories:
+SuperPath is one repository with two independent projects:
 
 - `super-path-fe/`: pnpm-workspaces monorepo containing `apps/web` and `packages/ui`, built with Next.js, React, TypeScript, Tailwind CSS, and Shadcn UI.
 - `super-path-be/`: Django REST Framework, PostgreSQL, PDF processing, authentication, and authorization.
 
-The repositories communicate only through the versioned REST API. They must have independent dependencies, test suites, environment configuration, and CI workflows.
+The projects communicate only through the versioned REST API. They must have independent dependencies, test suites, environment configuration, and CI workflows. The workflows are in the root `.github/workflows/` folder: `frontend.yml` and `backend.yml`.
 
 Within the frontend monorepo, application routes and global styling belong in `apps/web`; reusable Shadcn primitives and composed SuperPath components belong in `packages/ui`.
 

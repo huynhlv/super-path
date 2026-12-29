@@ -2,11 +2,20 @@ name: Backend CI
 
 on:
   push:
+    paths:
+      - 'super-path-be/**'
+      - '.github/workflows/backend.yml'
   pull_request:
+    paths:
+      - 'super-path-be/**'
+      - '.github/workflows/backend.yml'
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: super-path-be
     services:
       postgres:
         image: postgres:17
@@ -41,8 +50,8 @@ jobs:
         with:
           python-version: '3.13'
           cache-dependency-glob: |
-            pyproject.toml
-            uv.lock
+            super-path-be/pyproject.toml
+            super-path-be/uv.lock
       - run: uv sync --locked
       - run: uv run --locked python src/manage.py migrate
       - run: uv run --locked python src/manage.py makemigrations --check --dry-run

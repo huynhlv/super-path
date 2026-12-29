@@ -19,7 +19,7 @@ disable-model-invocation: false
 
 1. Read the implementation plan and acceptance criteria.
 2. Name the user role, explicit outcome, and required ACL permission.
-3. Identify the smallest Django resource and React route that satisfy it, keeping changes in the appropriate `super-path-be/` or `super-path-fe/` repository/folder.
+3. Identify the smallest Django resource and React route that satisfy it, keeping changes in the appropriate `super-path-be/` or `super-path-fe/` folder.
 4. Design the versioned API contract, validation, UUID identifiers, permissions, and failure states first.
 5. Add or update backend models and migrations for persisted behavior.
 6. Implement backend serializers, services, and endpoints with focused tests.

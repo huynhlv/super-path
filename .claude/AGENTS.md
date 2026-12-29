@@ -11,7 +11,7 @@
 
 ## Architecture
 
-- UI and backend are separate repositories/folders: `super-path-fe/` and `super-path-be/`.
+- UI and backend are separate projects in one repository: `super-path-fe/` and `super-path-be/`. Keep their dependencies, tests and CI workflows independent.
 - UI: React, TypeScript, Tailwind CSS, and Shadcn UI primitives.
 - Use Shadcn primitives directly for simple controls. Create `Su*` components only when they compose primitives or add meaningful SuperPath-specific behavior, such as `SuDialog`.
 - UI default brand/accent color: `#66d3ee` (bright cyan sky-aqua).

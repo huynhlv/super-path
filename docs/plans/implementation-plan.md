@@ -8,11 +8,11 @@ Build a portfolio-quality full-stack superannuation member platform where a memb
 
 Create the development baseline before feature work:
 
-- Initialise separate `super-path-fe/` and `super-path-be/` repositories. Structure the frontend as a pnpm-workspaces monorepo with `apps/web` and `packages/ui`.
+- Set up `super-path-fe/` and `super-path-be/` as independent projects in one repository. Structure the frontend as a pnpm-workspaces monorepo with `apps/web` and `packages/ui`.
 - Configure Shadcn UI and Tailwind CSS in `super-path-fe/packages/ui`; use direct primitive imports for simple controls and reserve `Su*` components for composed behavior. Keep the member application in `super-path-fe/apps/web` with `#66d3ee` as the default accent.
 - Configure PostgreSQL and Docker Compose for local development.
 - Configure JWT access/refresh authentication, UUID public identifiers, and ACL permissions in `super-path-be/`.
-- Add environment configuration, formatting, linting, and test runners independently in both repositories.
+- Add environment configuration, formatting, linting, and test runners independently in both projects.
 - Establish CI for backend and frontend checks.
 - Create the initial data model and seed synthetic member data.
 
@@ -20,7 +20,7 @@ Exit criteria:
 
 - Both applications start through documented local commands from their own folders.
 - The frontend workspace app imports and builds shared UI components from `packages/ui`.
-- UI and backend repositories have independent dependency and CI configuration.
+- UI and backend projects have independent dependency and CI configuration.
 - Database migrations run cleanly.
 - UUID identifier and JWT/ACL integration tests pass.
 - CI can execute a placeholder or real smoke test.
