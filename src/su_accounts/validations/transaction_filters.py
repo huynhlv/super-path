@@ -14,7 +14,10 @@ class InvalidTransactionFilter(ValueError):
 def _read_date(raw: str | None, message: str) -> date | None:
     if not raw:
         return None
-    parsed = parse_date(raw)
+    try:
+        parsed = parse_date(raw)
+    except ValueError:  # Well formed, but no such day, like 2025-02-30.
+        parsed = None
     if parsed is None:
         raise InvalidTransactionFilter(message)
     return parsed

@@ -61,6 +61,15 @@ class MemberAccountApiTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def test_transaction_date_filters_are_validated(self) -> None:
+        for name in ('start', 'end'):
+            for value in ('yesterday', '2025-02-30'):
+                with self.subTest(name=name, value=value):
+                    response = self.client.get(f'/api/v1/member/transactions/?{name}={value}')
+
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()['detail'], f'Invalid {name} date.')
+
     def test_member_can_filter_transactions(self) -> None:
         response = self.client.get('/api/v1/member/transactions/?category=employer_contribution&start=2025-02-01&end=2025-02-28')
 
