@@ -1,0 +1,93 @@
+"""Read-only monitoring of every member's imports.
+
+Administrators see how imports are going, not what is in them: no names, file
+names, statement text or amounts. The views check the
+permission with `permission_classes` before calling these functions.
+"""
+from typing import Any
+from uuid import UUID
+
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.db.models import QuerySet
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import NotFound, ValidationError
+
+from su_statements.constants.imports import ImportFailureCode, ImportStatus
+from su_statements.constants.monitoring import VIEWS
+from su_statements.constants.permissions import AUDIT
+from su_statements.constants.statement_fields import SCALAR_FIELDS
+from su_statements.models import StatementImport, StatementImportEvent
+from su_statements.repositories import events, imports
+
+from .imports import get_issues
+
+
+def get_overview() -> dict[str, Any]:
+    counts = imports.count_by_status()
+    oldest = imports.find_longest_waiting()
+    waiting_since = oldest.updated_at if oldest else None
+    return {
+        'counts': {status: counts.get(status, 0) for status in ImportStatus.values},
+        'failures': [
+            {'code': code, 'message': str(ImportFailureCode(code).label), 'count': count}
+            for code, count in imports.count_failures()
+        ],
+        'waiting_since': waiting_since,
+        # A worker takes seconds, so a long wait means that none is running.
+        'worker_delayed': (
+            waiting_since is not None
+            and timezone.now() - waiting_since > settings.STATEMENT_STALE_AFTER
+        ),
+    }
+
+
+def list_all_imports(*, view: str) -> QuerySet[StatementImport]:
+    if view not in VIEWS:
+        raise ValidationError({'detail': _('Unknown view.')})
+    return imports.list_by_status(VIEWS[view])
+
+
+def _find(uuid: str) -> StatementImport:
+    try:
+        return imports.get_any(UUID(uuid))
+    except (ValueError, StatementImport.DoesNotExist) as exc:
+        raise NotFound(_('This import was not found.')) from exc
+
+
+def _extraction_summary(item: StatementImport) -> dict[str, Any] | None:
+    """How well the PDF was read, without anything that was read from it."""
+    if not item.extracted_values:
+        return None
+    extracted = item.extracted_values
+    return {
+        'fields': [
+            {
+                'name': name,
+                'found': extracted['fields'][name]['raw'] is not None,
+                'confidence': extracted['fields'][name]['confidence'],
+            }
+            # PostgreSQL does not keep the order of JSON keys.
+            for name in SCALAR_FIELDS
+        ],
+        'transactions': len(extracted['transactions']),
+        'unread_rows': len(extracted['unread_rows']),
+    }
+
+
+def get_any_import(user: User, uuid: str) -> tuple[StatementImport, dict[str, Any]]:
+    """The import, and what is worked out for the detail page. `events` is None
+    for users who may not see the audit history."""
+    item = _find(uuid)
+    severities = [issue['severity'] for issue in get_issues(item)]
+    return item, {
+        'extraction': _extraction_summary(item),
+        'open_issues': {
+            'errors': severities.count('error'), 'warnings': severities.count('warning')},
+        'events': events.list_for_import(item) if user.has_perm(AUDIT) else None,
+    }
+
+
+def list_audit_events() -> QuerySet[StatementImportEvent]:
+    return events.list_all()

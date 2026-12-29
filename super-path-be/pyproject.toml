@@ -1,0 +1,46 @@
+[project]
+name = "superpath-backend"
+version = "0.1.0"
+description = "SuperPath Django REST API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django==6.1.4",
+    "django-cors-headers==4.9.0",
+    "django-environ==0.14.0",
+    "django-guardian==3.5.4",
+    "djangorestframework==3.18.3",
+    "djangorestframework-simplejwt==5.5.1",
+    "pdfplumber==0.11.11",
+    "psycopg[binary]==3.3.11",
+    "redis==8.2.1",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]==6.1.4",
+    "djangorestframework-stubs[compatible-mypy]==3.18.2",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "reportlab==5.2.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "sucore.settings.environments.test"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "src"
+files = ["src"]
+explicit_package_bases = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[[tool.mypy.overrides]]
+module = ["environ.*", "pdfplumber.*", "pdfminer.*", "reportlab.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "sucore.settings.environments.test"

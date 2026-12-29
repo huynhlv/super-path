@@ -1,0 +1,233 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SuperPath\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 00:00+0000\n"
+"PO-Revision-Date: 2026-12-28 00:00+0000\n"
+"Last-Translator: SuperPath\n"
+"Language-Team: Vietnamese\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "English"
+msgstr "Tiếng Anh"
+
+msgid "Vietnamese"
+msgstr "Tiếng Việt"
+
+msgid "No member account is available."
+msgstr "Không có tài khoản thành viên khả dụng."
+
+msgid "Invalid category."
+msgstr "Danh mục không hợp lệ."
+
+msgid "Invalid start date."
+msgstr "Ngày bắt đầu không hợp lệ."
+
+msgid "Invalid end date."
+msgstr "Ngày kết thúc không hợp lệ."
+
+msgid "Employer contribution"
+msgstr "Đóng góp của người sử dụng lao động"
+
+msgid "Employee contribution"
+msgstr "Đóng góp của người lao động"
+
+msgid "Investment earning"
+msgstr "Thu nhập đầu tư"
+
+msgid "Fee"
+msgstr "Phí"
+
+msgid "Insurance premium"
+msgstr "Phí bảo hiểm"
+
+msgid "Untrusted request origin."
+msgstr "Nguồn yêu cầu không đáng tin cậy."
+
+#: src/su_auth/services/login_attempts.py
+msgid "Too many sign-in attempts. Please try again later."
+msgstr "Quá nhiều lần đăng nhập. Vui lòng thử lại sau."
+
+msgid "Queued"
+msgstr "Đang chờ"
+
+msgid "Processing"
+msgstr "Đang xử lý"
+
+msgid "Review required"
+msgstr "Cần xem lại"
+
+msgid "Confirmed"
+msgstr "Đã xác nhận"
+
+msgid "Failed"
+msgstr "Thất bại"
+
+msgid "Discarded"
+msgstr "Đã hủy"
+
+msgid "This PDF is password protected. Upload a copy without a password."
+msgstr "Tệp PDF này được bảo vệ bằng mật khẩu. Hãy tải lên bản không có mật khẩu."
+
+msgid "This file could not be read as a PDF. Download the statement again and upload the new copy."
+msgstr "Không thể đọc tệp này dưới dạng PDF. Hãy tải lại sao kê từ quỹ và tải lên bản mới."
+
+msgid "This PDF has no readable text. It may be a scan. Upload the original PDF from your fund."
+msgstr "Tệp PDF này không có văn bản đọc được. Có thể đây là bản quét. Hãy tải lên tệp PDF gốc từ quỹ của bạn."
+
+msgid "No superannuation statement details were found in this PDF. Check that it is the right file."
+msgstr "Không tìm thấy thông tin sao kê hưu trí trong tệp PDF này. Hãy kiểm tra xem có đúng tệp không."
+
+msgid "This PDF is too long to be processed."
+msgstr "Tệp PDF này quá dài để xử lý."
+
+msgid "Reading this PDF took too long. Try again."
+msgstr "Đọc tệp PDF này mất quá nhiều thời gian. Hãy thử lại."
+
+msgid "Processing was interrupted. Try again."
+msgstr "Quá trình xử lý bị gián đoạn. Hãy thử lại."
+
+msgid "Something went wrong while processing this PDF. Try again."
+msgstr "Đã xảy ra lỗi khi xử lý tệp PDF này. Hãy thử lại."
+
+msgid "Uploaded"
+msgstr "Đã tải lên"
+
+msgid "Processing started"
+msgstr "Bắt đầu xử lý"
+
+msgid "Details extracted"
+msgstr "Đã trích xuất thông tin"
+
+msgid "Processing failed"
+msgstr "Xử lý thất bại"
+
+msgid "Retry requested"
+msgstr "Đã yêu cầu thử lại"
+
+msgid "Corrections saved"
+msgstr "Đã lưu chỉnh sửa"
+
+msgid "Import confirmed"
+msgstr "Đã xác nhận nhập sao kê"
+
+msgid "Import discarded"
+msgstr "Đã hủy nhập sao kê"
+
+msgid "This import has changed. Reload the page."
+msgstr "Lần nhập này đã thay đổi. Hãy tải lại trang."
+
+msgid "This import was not found."
+msgstr "Không tìm thấy lần nhập này."
+
+msgid "Choose a PDF file."
+msgstr "Hãy chọn một tệp PDF."
+
+#, python-format
+msgid "The file is larger than %(size)s MB."
+msgstr "Tệp lớn hơn %(size)s MB."
+
+msgid "Only PDF files can be imported."
+msgstr "Chỉ có thể nhập tệp PDF."
+
+msgid "You have already uploaded this file."
+msgstr "Bạn đã tải lên tệp này rồi."
+
+msgid "Correct the highlighted values before confirming."
+msgstr "Hãy sửa các giá trị được đánh dấu trước khi xác nhận."
+
+msgid "Review every warning before confirming."
+msgstr "Hãy xem lại mọi cảnh báo trước khi xác nhận."
+
+#, python-format
+msgid "The statement shows more than one value: %(values)s. Check which one is right."
+msgstr "Sao kê hiển thị nhiều giá trị: %(values)s. Hãy kiểm tra giá trị nào đúng."
+
+msgid "This line shows more than one amount. Check that the right one was used."
+msgstr "Dòng này có nhiều số tiền. Hãy kiểm tra xem đã dùng đúng số chưa."
+
+#, python-format
+msgid "Lines that look like transactions but could not be read: %(count)s. Add any that are missing."
+msgstr "Số dòng có vẻ là giao dịch nhưng không đọc được: %(count)s. Hãy thêm nếu còn thiếu."
+
+msgid "Enter a value."
+msgstr "Hãy nhập giá trị."
+
+msgid "This date is outside the statement period."
+msgstr "Ngày này nằm ngoài kỳ sao kê."
+
+msgid "Fees and insurance premiums are normally negative, and contributions positive."
+msgstr "Phí và phí bảo hiểm thường là số âm, còn khoản đóng góp là số dương."
+
+msgid "This transaction is the same as another one in this statement."
+msgstr "Giao dịch này trùng với một giao dịch khác trong sao kê."
+
+#, python-format
+msgid "The listed transactions add up to %(listed)s, not %(total)s."
+msgstr "Tổng các giao dịch được liệt kê là %(listed)s, không phải %(total)s."
+
+#, python-format
+msgid "The opening balance and totals add up to %(expected)s, not %(closing)s."
+msgstr "Số dư đầu kỳ cộng các khoản tổng là %(expected)s, không phải %(closing)s."
+
+msgid "Your account already has data for part of this period."
+msgstr "Tài khoản của bạn đã có dữ liệu cho một phần của kỳ này."
+
+#, python-format
+msgid "Your account is with %(fund)s."
+msgstr "Tài khoản của bạn thuộc %(fund)s."
+
+#, python-format
+msgid "Your previous closing balance was %(balance)s."
+msgstr "Số dư cuối kỳ trước của bạn là %(balance)s."
+
+msgid "A balance cannot be negative."
+msgstr "Số dư không được âm."
+
+msgid "The period must end after it starts."
+msgstr "Kỳ sao kê phải kết thúc sau khi bắt đầu."
+
+#, python-format
+msgid "Before-tax contributions are above the %(year)s concessional cap of $%(cap)s. The extra tax is not included, so this result is too high."
+msgstr "Khoản đóng góp trước thuế vượt hạn mức ưu đãi %(year)s là $%(cap)s. Phần thuế tăng thêm chưa được tính, nên kết quả này cao hơn thực tế."
+
+#, python-format
+msgid "Superannuation can generally not be accessed before age %(age)s."
+msgstr "Thông thường không thể rút tiền hưu trí trước tuổi %(age)s."
+
+msgid "Enter an amount from $0 to ${limit}."
+msgstr "Hãy nhập số tiền từ $0 đến ${limit}."
+
+msgid "Enter a percentage from 0 to {limit}, with up to 2 decimal places."
+msgstr "Hãy nhập tỷ lệ phần trăm từ 0 đến {limit}, tối đa 2 chữ số thập phân."
+
+msgid "Enter a whole number from {low} to {high}."
+msgstr "Hãy nhập số nguyên từ {low} đến {high}."
+
+msgid "Enter a name of up to 40 characters."
+msgstr "Hãy nhập tên tối đa 40 ký tự."
+
+msgid "Retirement age must be above the current age."
+msgstr "Tuổi nghỉ hưu phải lớn hơn tuổi hiện tại."
+
+msgid "Invalid cursor."
+msgstr "Vị trí trang không hợp lệ."
+
+msgid "Unknown view."
+msgstr "Chế độ xem không hợp lệ."
+
+#, python-format
+msgid "Attempt %(number)s"
+msgstr "Lần thử %(number)s"
+
+#, python-format
+msgid "Values changed: %(count)s"
+msgstr "Số giá trị đã sửa: %(count)s"
+
+#, python-format
+msgid "Warnings accepted: %(count)s"
+msgstr "Số cảnh báo đã chấp nhận: %(count)s"
