@@ -1,0 +1,68 @@
+# Changes docker-compose.yml from the local demonstration into a public
+# deployment on one server. See docs/deployment.md. COMPOSE_FILE in .env selects
+# both files, so on the server `docker compose up` is enough.
+name: superpath
+
+x-service: &service
+  restart: unless-stopped
+  # Otherwise logs grow until the disk is full.
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-backend-environment: &backend-environment
+  DJANGO_SETTINGS_MODULE: sucore.settings.environments.production
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set it in .env}
+  CORS_ALLOWED_ORIGINS: https://${DOMAIN:?set it in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+  # Only the web app reaches the API, over HTTP on the private Docker network.
+  # Caddy redirects visitors to HTTPS.
+  SECURE_SSL_REDIRECT: "false"
+
+services:
+  postgres:
+    <<: *service
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+
+  redis:
+    <<: *service
+
+  # Runs once, so it must not restart.
+  setup:
+    logging: *logging
+    environment: *backend-environment
+
+  api:
+    <<: *service
+    environment: *backend-environment
+
+  worker:
+    <<: *service
+    environment: *backend-environment
+
+  web:
+    <<: *service
+    environment:
+      API_TRUSTED_ORIGIN: https://${DOMAIN:?set it in .env}
+    ports: !reset []
+
+  # The only published ports. Gets and renews the HTTPS certificate by itself.
+  caddy:
+    <<: *service
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN:?set it in .env} --to web:3000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  # Keeps the certificate: requesting a new one at every start hits rate limits.
+  caddy:

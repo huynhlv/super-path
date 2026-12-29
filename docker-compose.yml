@@ -4,8 +4,8 @@
 #   docker compose down --volumes         removes it and its data
 #
 # It uses the development settings, because it runs over plain HTTP.
-# The images use the production settings by default. To work on the code, see the
-# README of each project instead.
+# The images use the production settings by default. For a public server, see
+# docs/deployment.md. To work on the code, see the README of each project instead.
 name: superpath-demo
 
 x-backend: &backend

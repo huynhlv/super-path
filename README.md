@@ -30,6 +30,8 @@ docker compose exec -e DEMO_PASSWORD='<your password>' api python src/manage.py 
 
 `docker compose down --volumes` removes everything. Set `WEB_PORT` if port 3000 is taken.
 
+To put it on a public server, follow the [deployment guide](docs/deployment.md).
+
 To work on the code, follow the README of [the back end](super-path-be/README.md) and [the front end](super-path-fe/README.md).
 
 ## Key Features

@@ -37,4 +37,4 @@ SuperPath is a portfolio project. These are deliberate or known, not surprises.
 - Automated frontend tests cover data conversion, sessions, API handling, and the review and calculator forms. The other screens were checked by hand in Chrome only, with Lighthouse and at 390 px wide; no screen reader was used.
 - Dark mode colours exist, but nothing switches them on.
 - Sharing renewed sessions between several web servers needs sticky sessions or a shared store.
-- The images are ready for a server, but there is no deployment: no hosting, TLS, backups or monitoring. The root `docker-compose.yml` is a local demonstration with development settings.
+- Deployment is manual and to one server, with no monitoring and a short interruption at each update. See [the deployment guide](../../docs/deployment.md). The root `docker-compose.yml` alone is a local demonstration with development settings.
