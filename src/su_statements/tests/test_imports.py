@@ -7,9 +7,9 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.files.storage import InMemoryStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from guardian.shortcuts import remove_perm
 from rest_framework.test import APIClient
@@ -412,6 +412,17 @@ class ConfirmTests(ImportTestCase):
 
         self.assertFalse(StatementImport.objects.exists())
 
+    def test_demo_seed_is_only_for_development(self) -> None:
+        member, _ = get_user_model().objects.get_or_create(username='sarah-synthetic')
+        password = member.password
+
+        with self.assertRaises(CommandError):
+            call_command('seed_demo', stdout=StringIO())
+
+        member.refresh_from_db()
+        self.assertEqual(member.password, password)
+
+    @override_settings(DEBUG=True)
     def test_demo_seed_clears_earlier_imports(self) -> None:
         self.confirm(self.ready())
 

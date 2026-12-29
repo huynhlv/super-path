@@ -67,6 +67,6 @@ sequenceDiagram
 | Import support | No | Yes, without member data | No |
 | Import administrator | No | Yes, without member data | All imports, without member data |
 
-Permissions are checked in the service functions, so every caller gets the same answer.
+Views check permissions with `permission_classes`. Services expect that to have happened, so any other caller, such as a command, must check access first. Member services only look inside the account they are given.
 
 See also: [API examples](api-examples.md), [sample PDFs](../samples/README.md).

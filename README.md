@@ -81,6 +81,16 @@ uv run python src/manage.py process_imports
 
 PostgreSQL is required. Django and Docker Compose both read `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` from `.env`; Django also reads `POSTGRES_HOST` and `POSTGRES_PORT`. The example credentials are for local development only. CI reads its database credentials from the `CI_POSTGRES_DB`, `CI_POSTGRES_USER`, and `CI_POSTGRES_PASSWORD` GitHub Actions secrets.
 
+Both seed commands refuse to run unless `DEBUG` is on, because the demo password is public.
+
+`manage.py` uses the development settings. `wsgi.py` and `asgi.py` use the production ones unless `DJANGO_SETTINGS_MODULE` says otherwise. On a server, set `DJANGO_SETTINGS_MODULE=sucore.settings.environments.production` for `manage.py` too, including the import worker. Production settings read:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SECURE_SSL_REDIRECT` | `true` | Redirect HTTP to HTTPS |
+| `SECURE_HSTS_SECONDS` | `3600` | How long browsers insist on HTTPS; raise it once HTTPS works |
+| `TRUST_PROXY_SSL_HEADER` | `false` | Trust `X-Forwarded-Proto`. Needed behind a proxy that ends HTTPS, and safe only if that proxy always sets or removes the header |
+
 The baseline health endpoint is `GET /api/v1/health/`.
 
 ## Statement Imports
