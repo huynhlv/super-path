@@ -1,6 +1,7 @@
 import 'server-only'
-import { apiFetch } from '@/lib/api-client'
+import type { FetchResponse } from 'ofetch'
 import { flattenErrors } from '@/lib/api-errors'
+import { $fetch } from '@/lib/fetch'
 import type { Locale } from '@/lib/i18n'
 import type { SessionTokens } from '@/lib/session'
 
@@ -18,17 +19,21 @@ export type RegisterResult =
   | { ok: true; tokens: SessionTokens }
   | { ok: false; fieldErrors: Record<string, string> }
 
-/** POST to a Django auth endpoint, which exchanges refresh tokens as cookies. */
+/**
+ * POST to a Django auth endpoint, which exchanges refresh tokens as cookies.
+ * Resolves for every status, so callers must check it.
+ */
 function post(
   path: string,
-  { refresh, json, locale }: { refresh?: string; json?: unknown; locale?: Locale },
+  { refresh, json, locale }: { refresh?: string; json?: object; locale?: Locale },
 ) {
-  return apiFetch(path, {
+  return $fetch.raw<unknown>(path, {
     method: 'POST',
-    json,
-    locale,
+    body: json,
+    ignoreResponseError: true,
     headers: {
       Origin: TRUSTED_ORIGIN,
+      ...(locale && { 'Accept-Language': locale }),
       ...(refresh && { Cookie: `${API_REFRESH_COOKIE}=${refresh}` }),
     },
   })
@@ -41,8 +46,8 @@ function secondsUntilExpiry(jwt: string) {
   return Math.floor(payload.exp - Date.now() / 1000)
 }
 
-async function readTokens(response: Response): Promise<SessionTokens> {
-  const { access } = (await response.json()) as { access: string }
+function readTokens(response: FetchResponse<unknown>): SessionTokens {
+  const { access } = response._data as { access: string }
   const refresh = response.headers
     .getSetCookie()
     .find((cookie) => cookie.startsWith(`${API_REFRESH_COOKIE}=`))
@@ -64,13 +69,13 @@ export async function login(
   locale: Locale,
 ): Promise<LoginResult> {
   const response = await post('/auth/login/', { json: { username, password }, locale })
-  if (response.ok) return { ok: true, tokens: await readTokens(response) }
+  if (response.ok) return { ok: true, tokens: readTokens(response) }
   // 429: too many failed attempts. Like 400 and 401, its message is for the member.
   if (![400, 401, 429].includes(response.status)) {
     throw new Error(`Login failed (${response.status})`)
   }
-  const body = (await response.json().catch(() => ({}))) as { detail?: string }
-  return { ok: false, message: body.detail ?? null }
+  const body = response._data as { detail?: string } | undefined
+  return { ok: false, message: body?.detail ?? null }
 }
 
 /** Creates a member and signs them in. Throws when the API is unreachable or fails. */
@@ -80,9 +85,9 @@ export async function register(
   locale: Locale,
 ): Promise<RegisterResult> {
   const response = await post('/auth/register/', { json: { username, password }, locale })
-  if (response.ok) return { ok: true, tokens: await readTokens(response) }
+  if (response.ok) return { ok: true, tokens: readTokens(response) }
   if (response.status !== 400) throw new Error(`Registration failed (${response.status})`)
-  return { ok: false, fieldErrors: flattenErrors(await response.json()) }
+  return { ok: false, fieldErrors: flattenErrors(response._data) }
 }
 
 /** Resolves to null when the session is no longer valid. */

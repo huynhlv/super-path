@@ -53,8 +53,8 @@ Session cookies are `Secure` in production builds, so deployments need HTTPS.
 
 Every call runs on the Next.js server, in three layers:
 
-1. `src/lib/api-client.ts`: the only `fetch`. Adds the base URL, timeout, language and JSON handling.
-2. `src/lib/member-api.ts`: calls the API as the signed-in member. It reads the access token itself, sends ended sessions to the login page, and returns other failures as results.
+1. `src/lib/fetch.ts`: `$fetch`, the only way to reach the API, built on `ofetch`. Adds the base URL, timeout and JSON handling, and never retries.
+2. `src/lib/member-api.ts`: calls the API as the signed-in member. It adds the access token and language itself, sends ended sessions to the login page, and returns other failures as results.
 3. `src/features/<name>/server/api.ts`: one function per endpoint. Reads are wrapped in React's `cache`, so any component can call them without a second request.
 
 Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `SuLoading` fallback, so sections load in parallel and fail separately. Never pass the access token to a component. Change data through server actions.

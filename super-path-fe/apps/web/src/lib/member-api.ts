@@ -1,10 +1,16 @@
 import 'server-only'
 import { redirect } from 'next/navigation'
-import { apiFetch } from '@/lib/api-client'
-import type { ApiRequest } from '@/lib/api-client'
+import { FetchError } from 'ofetch'
 import { flattenErrors } from '@/lib/api-errors'
+import { $fetch } from '@/lib/fetch'
 import { getI18n } from '@/lib/i18n-server'
 import { getAccessToken } from './access'
+
+export interface ApiRequest {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  json?: object
+  form?: FormData
+}
 
 /**
  * `status` is 0 when the API could not be reached. `detail` is the API's own
@@ -30,37 +36,38 @@ export type ApiResult<T> =
  */
 export async function memberApi<T>(
   path: string,
-  request: Omit<ApiRequest, 'locale' | 'headers'> = {},
+  request: ApiRequest = {},
 ): Promise<ApiResult<T>> {
   const accessToken = await getAccessToken()
   if (!accessToken) return { ok: false, status: 0 }
   const { locale } = await getI18n()
-  const result = await send<T>(path, {
-    ...request,
-    locale,
-    headers: { Authorization: `Bearer ${accessToken}` },
+  const result = await send<T>(path, request, {
+    Authorization: `Bearer ${accessToken}`,
+    'Accept-Language': locale,
   })
   // Outside `send`, whose catch block would swallow the redirect.
   if (!result.ok && result.status === 401) redirect('/login?expired')
   return result
 }
 
-async function send<T>(path: string, request: ApiRequest): Promise<ApiResult<T>> {
+async function send<T>(
+  path: string,
+  { method = 'GET', json, form }: ApiRequest,
+  headers: Record<string, string>,
+): Promise<ApiResult<T>> {
   try {
-    const response = await apiFetch(path, request)
-    if (response.ok) return { ok: true, data: (await response.json()) as T }
-    if (response.status >= 500) {
-      console.error(`${request.method ?? 'GET'} ${path} returned ${response.status}`)
-      return { ok: false, status: response.status }
-    }
-    const body = (await response.json().catch(() => null)) as { detail?: unknown } | null
-    const detail = typeof body?.detail === 'string' ? body.detail : undefined
-    if (response.status !== 400 || detail) {
-      return { ok: false, status: response.status, detail }
-    }
-    return { ok: false, status: 400, fieldErrors: flattenErrors(body) }
+    const data = await $fetch<T>(path, { method, body: form ?? json, headers })
+    return { ok: true, data }
   } catch (error) {
-    console.error(`${request.method ?? 'GET'} ${path} failed`, error)
-    return { ok: false, status: 0 }
+    // Never log a `FetchError` itself: it holds the request and its token.
+    const { status = 0, data, cause } =
+      error instanceof FetchError ? error : { cause: error }
+    if (status === 0 || status >= 500) {
+      console.error(`${method} ${path} failed`, status || cause)
+      return { ok: false, status }
+    }
+    if (typeof data?.detail === 'string') return { ok: false, status, detail: data.detail }
+    if (status === 400) return { ok: false, status, fieldErrors: flattenErrors(data) }
+    return { ok: false, status }
   }
 }

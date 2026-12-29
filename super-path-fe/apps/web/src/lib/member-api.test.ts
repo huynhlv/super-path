@@ -1,3 +1,4 @@
+import { inspect } from 'node:util'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { memberApi } from './member-api'
 import { ACCESS_COOKIE, REFRESH_COOKIE } from './session'
@@ -37,10 +38,11 @@ test('sends the token, language and body', async () => {
   const [url, init] = fetchMock.mock.calls[0]
   expect(url).toMatch(/\/api\/v1\/member\/x\/$/)
   expect(init).toMatchObject({ method: 'PUT', body: '{"b":2}', cache: 'no-store' })
-  expect(init?.headers).toEqual({
-    Authorization: 'Bearer token',
-    'Accept-Language': 'vi',
-    'Content-Type': 'application/json',
+  expect(Object.fromEntries(new Headers(init?.headers))).toEqual({
+    accept: 'application/json',
+    authorization: 'Bearer token',
+    'accept-language': 'vi',
+    'content-type': 'application/json',
   })
 })
 
@@ -73,8 +75,20 @@ test('an unavailable API is a result, not an exception', async () => {
   reply(503, {})
   expect(await memberApi('/x/')).toEqual({ ok: false, status: 503 })
 
+  fetchMock.mockResolvedValueOnce(new Response('<html>'))
+  expect(await memberApi('/x/')).toEqual(unavailable)
+
   // Signed in, but the proxy could not renew the access token.
   jar.clear()
   jar.set(REFRESH_COOKIE, 'refresh')
   expect(await memberApi('/x/')).toEqual(unavailable)
+})
+
+test('a failed request does not log the token', async () => {
+  fetchMock.mockRejectedValueOnce(new Error('down'))
+  await memberApi('/x/')
+
+  const logged = inspect(vi.mocked(console.error).mock.calls, { showHidden: true, depth: 9 })
+  expect(logged).toContain('down')
+  expect(logged).not.toContain('Bearer')
 })

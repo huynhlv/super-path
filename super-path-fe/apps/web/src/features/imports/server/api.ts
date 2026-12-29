@@ -1,8 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { memberApi } from '@/lib/member-api'
-import type { ApiResult } from '@/lib/member-api'
-import type { ApiRequest } from '@/lib/api-client'
+import type { ApiRequest, ApiResult } from '@/lib/member-api'
 import { isUuid } from '@/lib/uuid'
 import type { ImportDetail, ImportSummary, StatementValues } from '../types'
 
