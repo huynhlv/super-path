@@ -8,4 +8,4 @@ if TYPE_CHECKING:
 
 class StatementImportEventQuerySet(models.QuerySet['StatementImportEvent']):
     def newest_first(self) -> 'StatementImportEventQuerySet':
-        return self.order_by('-pk')
+        return self.order_by('-created_at', '-pk')

@@ -42,16 +42,22 @@ curl -s "$B/member/transactions/?category=fee&start=2025-01-01&end=2025-12-31" -
 ```
 
 ```json
-[
-  {
-    "uuid": "f595b6c7-a99d-4663-ae7f-47236d0c1535",
-    "date": "2025-05-31",
-    "category": "fee",
-    "description": "Administration and investment fees",
-    "amount_cents": -18500
-  }
-]
+{
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "uuid": "f595b6c7-a99d-4663-ae7f-47236d0c1535",
+      "date": "2025-05-31",
+      "category": "fee",
+      "description": "Administration and investment fees",
+      "amount_cents": -18500
+    }
+  ]
+}
 ```
+
+Newest first, one page at a time (`page_size` in `sucore/pagination.py`). For another page, repeat the request with the same filters and `cursor` set to `next` or `previous`, URL-encoded. They are `null` when there is no such page. An invalid cursor returns `400`.
 
 ## Import a statement
 

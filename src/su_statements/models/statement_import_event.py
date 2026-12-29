@@ -27,6 +27,7 @@ class StatementImportEvent(models.Model):
 
     class Meta:
         ordering = ['pk']
+        indexes = [models.Index(fields=['-created_at', '-id'])]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if self.pk is not None:

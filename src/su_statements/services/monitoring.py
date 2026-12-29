@@ -4,18 +4,17 @@ Administrators see how imports are going, not what is in them: no names, file
 names, statement text or amounts. The views check the
 permission with `permission_classes` before calling these functions.
 """
-from typing import Any, TypeVar
+from typing import Any
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.paginator import Page, Paginator
-from django.db.models import Model, QuerySet
+from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
 from su_statements.constants.imports import ImportFailureCode, ImportStatus
-from su_statements.constants.monitoring import PAGE_SIZE, VIEWS
+from su_statements.constants.monitoring import VIEWS
 from su_statements.constants.permissions import AUDIT
 from su_statements.constants.statement_fields import SCALAR_FIELDS
 from su_statements.models import StatementImport, StatementImportEvent
@@ -23,13 +22,6 @@ from su_statements.repositories import events, imports
 from sucore.hashids import decode_id
 
 from .imports import get_issues
-
-M = TypeVar('M', bound=Model)
-
-
-def _page(rows: QuerySet[M], number: str | None) -> Page[M]:
-    """The requested page, or the nearest one that exists."""
-    return Paginator(rows, PAGE_SIZE).get_page(number)
 
 
 def get_overview() -> dict[str, Any]:
@@ -51,10 +43,10 @@ def get_overview() -> dict[str, Any]:
     }
 
 
-def list_all_imports(*, view: str, page: str | None) -> Page[StatementImport]:
+def list_all_imports(*, view: str) -> QuerySet[StatementImport]:
     if view not in VIEWS:
         raise ValidationError({'detail': _('Unknown view.')})
-    return _page(imports.list_by_status(VIEWS[view]), page)
+    return imports.list_by_status(VIEWS[view])
 
 
 def _find(public_id: str) -> StatementImport:
@@ -97,5 +89,5 @@ def get_any_import(user: User, public_id: str) -> tuple[StatementImport, dict[st
     }
 
 
-def list_audit_events(*, page: str | None) -> Page[StatementImportEvent]:
-    return _page(events.list_all(), page)
+def list_audit_events() -> QuerySet[StatementImportEvent]:
+    return events.list_all()

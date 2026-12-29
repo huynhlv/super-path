@@ -214,6 +214,9 @@ msgstr "Hãy nhập tên tối đa 40 ký tự."
 msgid "Retirement age must be above the current age."
 msgstr "Tuổi nghỉ hưu phải lớn hơn tuổi hiện tại."
 
+msgid "Invalid cursor."
+msgstr "Vị trí trang không hợp lệ."
+
 msgid "Unknown view."
 msgstr "Chế độ xem không hợp lệ."
 

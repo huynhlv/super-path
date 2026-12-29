@@ -121,10 +121,11 @@ Read-only endpoints under `/api/v1/admin/`, for administrators who diagnose impo
 | Endpoint | Purpose | Permission |
 |---|---|---|
 | `GET imports/overview/` | Imports per status, failure reasons, and whether the worker is behind | `monitor_imports` |
-| `GET imports/?view=&page=` | Imports, newest first. `view` is `all`, `failed`, `incomplete`, `confirmed` or `discarded` | `monitor_imports` |
+| `GET imports/?view=&cursor=` | Imports, newest first. `view` is `all`, `failed`, `incomplete`, `confirmed` or `discarded` | `monitor_imports` |
 | `GET imports/{public_id}/` | One import: attempts, failure, how well it was read, open issues, history | `monitor_imports`; the history also needs `view_import_audit` and is otherwise `null` |
-| `GET audit-events/?page=` | History of every import | `view_import_audit` |
+| `GET audit-events/?cursor=` | History of every import | `view_import_audit` |
 
+- Both lists use the cursor paging described in [docs/api-examples.md](docs/api-examples.md#transactions).
 - Migrations create two roles, as Django groups: **Import support** (`monitor_imports`) and **Import administrator** (both). Assign them in the Django admin site.
 - Responses never contain names, file names, statement text or amounts. A member is only an opaque `member_reference`.
 - A role gives no access to member endpoints, and administrators cannot retry or discard a member's import.

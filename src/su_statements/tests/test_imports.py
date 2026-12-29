@@ -398,7 +398,7 @@ class ConfirmTests(ImportTestCase):
         account = self.client.get('/api/v1/member/account/').json()
         self.assertEqual(account['closing_balance_cents'], 12875000)
         self.assertEqual(account['totals']['fees_cents'], 0)
-        self.assertEqual(len(self.client.get('/api/v1/member/transactions/').json()), 10)
+        self.assertEqual(len(self.client.get('/api/v1/member/transactions/').json()['results']), 10)
 
     def test_database_refuses_confirmed_import_without_statement(self) -> None:
         self.ready()

@@ -1,7 +1,5 @@
 from .imports import ImportStatus
 
-PAGE_SIZE = 25
-
 # The statuses each list view shows.
 VIEWS: dict[str, tuple[str, ...]] = {
     'all': tuple(ImportStatus.values),

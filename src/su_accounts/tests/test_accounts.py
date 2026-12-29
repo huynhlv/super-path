@@ -75,9 +75,10 @@ class MemberAccountApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(len(data), 1)
-        self.assertEqual(data[0]['uuid'], str(self.transaction.uuid))
-        self.assertNotIn('id', data[0])
+        self.assertEqual(data['next'], None)
+        self.assertEqual(data['previous'], None)
+        self.assertEqual([row['uuid'] for row in data['results']], [str(self.transaction.uuid)])
+        self.assertNotIn('id', data['results'][0])
 
     def test_all_account_models_receive_uuids(self) -> None:
         self.assertIsNotNone(self.account.uuid)

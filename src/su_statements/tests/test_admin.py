@@ -1,21 +1,26 @@
 import json
+from base64 import b64decode, b64encode
 from datetime import timedelta
 from io import StringIO
+from urllib.parse import parse_qs
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import CommandError, call_command
 from django.test import override_settings
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIClient
 
 from su_statements.constants.statement_fields import SCALAR_FIELDS
-from su_statements.models import StatementImport
+from su_statements.models import StatementImport, StatementImportEvent
+from sucore.pagination import SuCursorPagination
 
 from .pdfs import CLEAN, make_pdf
 from .test_imports import ImportTestCase
 
 ADMIN = '/api/v1/admin/'
+PAGE = SuCursorPagination.page_size
 
 
 class AdminTestCase(ImportTestCase):
@@ -150,15 +155,41 @@ class AdminMonitoringTests(AdminTestCase):
     def test_lists_are_paged(self) -> None:
         StatementImport.objects.bulk_create([
             StatementImport(account=self.account, size_bytes=1, sha256=f'{number:064}')
-            for number in range(26)
+            for number in range(PAGE + 1)
         ])
 
         first = self.admin.get(f'{ADMIN}imports/').json()
-        self.assertEqual((first['count'], first['page'], first['pages']), (26, 1, 2))
-        self.assertEqual(len(first['results']), 25)
-        for page in ('2', '99'):
-            self.assertEqual(self.admin.get(f'{ADMIN}imports/?page={page}').json()['page'], 2)
-        self.assertEqual(self.admin.get(f'{ADMIN}imports/?page=x').json()['page'], 1)
+        self.assertEqual(len(first['results']), PAGE)
+        self.assertIsNone(first['previous'])
+        last = self.admin.get(f'{ADMIN}imports/', {'cursor': first['next']}).json()
+        self.assertEqual(len(last['results']), 1)
+        self.assertIsNone(last['next'])
+        self.assertNotIn(last['results'][0], first['results'])
+        self.assertEqual(
+            self.admin.get(f'{ADMIN}imports/', {'cursor': last['previous']}).json()['results'],
+            first['results'])
+
+    def test_audit_events_are_paged_without_exposing_primary_keys(self) -> None:
+        self.upload()
+        item = StatementImport.objects.get()
+        StatementImportEvent.objects.bulk_create([
+            StatementImportEvent(statement_import=item, type='uploaded') for _ in range(PAGE)
+        ])
+
+        first = self.admin.get(f'{ADMIN}audit-events/').json()
+        last = self.admin.get(f'{ADMIN}audit-events/', {'cursor': first['next']}).json()
+
+        self.assertEqual((len(first['results']), len(last['results'])), (PAGE, 1))
+        position = parse_qs(b64decode(first['next']).decode())['p'][0]
+        self.assertIsNotNone(parse_datetime(position))
+
+    def test_invalid_cursors_are_refused(self) -> None:
+        for cursor in ('x', 'é', b64encode(b'p=yesterday').decode()):
+            for url in (f'{ADMIN}imports/', f'{ADMIN}audit-events/'):
+                with self.subTest(cursor=cursor, url=url):
+                    response = self.admin.get(url, {'cursor': cursor})
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()['detail'], 'Invalid cursor.')
 
     def test_a_missing_worker_is_noticed(self) -> None:
         self.upload()

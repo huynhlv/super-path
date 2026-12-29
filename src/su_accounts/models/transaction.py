@@ -24,4 +24,4 @@ class Transaction(UUIDModel):
     objects = TransactionQuerySet.as_manager()
 
     class Meta:
-        ordering = ['-date', '-created_at']
+        ordering = ['-date', '-created_at', '-pk']

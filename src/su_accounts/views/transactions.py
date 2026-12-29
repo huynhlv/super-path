@@ -7,6 +7,7 @@ from su_accounts.requests import MemberRequest
 from su_accounts.serializers.transactions import TransactionSerializer
 from su_accounts.services.transactions import get_member_transactions
 from su_accounts.validations.transaction_filters import InvalidTransactionFilter
+from sucore.pagination import paged_response
 
 
 class TransactionViewSet(ViewSet):
@@ -23,4 +24,4 @@ class TransactionViewSet(ViewSet):
         except InvalidTransactionFilter as exc:
             return Response({'detail': str(exc)}, status=400)
 
-        return Response(TransactionSerializer(transactions, many=True).data)
+        return paged_response(request, transactions, TransactionSerializer)
