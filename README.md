@@ -68,7 +68,7 @@ To work on the code, follow the README of [the back end](super-path-be/README.md
 | Database | PostgreSQL |
 | PDF Processing | pdfplumber |
 | API | RESTful APIs |
-| Testing | Django test runner, Vitest, Testing Library, Playwright |
+| Testing | Django test runner, Vitest, Testing Library |
 | Development | Docker, Git, GitHub Actions |
 
 ## System Architecture

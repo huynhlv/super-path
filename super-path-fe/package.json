@@ -9,7 +9,6 @@
     "typecheck": "nx run-many -t typecheck",
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",
-    "e2e": "pnpm --filter @superpath/web e2e",
     "generate:api": "pnpm --filter @superpath/web generate:api"
   },
   "devDependencies": {

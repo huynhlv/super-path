@@ -10,7 +10,6 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-test-results
 .next
 next-env.d.ts
 *.tsbuildinfo

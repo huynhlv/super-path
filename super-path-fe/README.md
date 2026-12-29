@@ -87,16 +87,6 @@ Long lists use `src/components/ScrollTable.tsx`: the server renders the first pa
 - `memberApi` returns validation messages as `fieldErrors`, keyed by path, such as `scenarios.1.name`. The same path is the input's `id`.
 - `features/calculator/components/Assumptions.tsx` explains the formula. Keep it in step with the backend's `calculator.py`.
 
-## End-to-End Test
-
-`apps/web/e2e` signs in, imports a statement and confirms it in a real browser, against the web app, API, worker and database. Run it from the root of the repository; `setup` resets the demo member first:
-
-```bash
-docker compose up --build --wait
-docker compose run --rm setup
-(cd super-path-fe && pnpm --filter @superpath/web exec playwright install chromium && pnpm e2e)
-```
-
 ## Validation
 
 ```bash
