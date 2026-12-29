@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AccountSection } from '@/features/dashboard/components/AccountSection'
 import { TransactionSection } from '@/features/dashboard/components/TransactionSection'
+import { readCategory } from '@/features/dashboard/constants'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -9,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The sections load in parallel, and each appears as soon as it is ready. */
-export default async function DashboardPage() {
-  const { t } = await getI18n()
+export default async function DashboardPage({ searchParams }: PageProps<'/'>) {
+  const [{ t }, query] = await Promise.all([getI18n(), searchParams])
   return (
     <>
       <Suspense fallback={<SuLoading label={t('Loading your account…')} className="h-80" />}>
@@ -19,7 +20,7 @@ export default async function DashboardPage() {
       <Suspense
         fallback={<SuLoading label={t('Loading your transactions…')} className="h-96" />}
       >
-        <TransactionSection />
+        <TransactionSection category={readCategory(query.category)} />
       </Suspense>
     </>
   )

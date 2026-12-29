@@ -1,3 +1,5 @@
+'use client'
+
 import { STATUS_LABELS } from '../constants'
 import type { ImportStatus } from '../types'
 
@@ -8,8 +10,8 @@ const CLASS: Partial<Record<ImportStatus, string>> = {
   failed: 'border-destructive/30 bg-destructive/10 text-destructive',
 }
 
-export async function ImportStatusBadge({ status }: { status: ImportStatus }) {
-  const { t } = await getI18n()
+export function ImportStatusBadge({ status }: { status: ImportStatus }) {
+  const { t } = useI18n()
   return (
     <Badge variant="outline" className={CLASS[status]}>
       {t(STATUS_LABELS[status])}

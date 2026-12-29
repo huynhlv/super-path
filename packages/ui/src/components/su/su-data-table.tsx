@@ -23,7 +23,7 @@ export interface SuDataTableColumn<T> {
 export interface SuDataTableProps<T> {
   columns: SuDataTableColumn<T>[]
   data: T[]
-  getRowKey: (row: T) => string
+  getRowKey: (row: T, index: number) => string
   emptyTitle: string
   emptyDescription?: string
   emptyAction?: ReactNode
@@ -85,8 +85,8 @@ export function SuDataTable<T>({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((row) => (
-            <TableRow key={getRowKey(row)}>
+          {data.map((row, index) => (
+            <TableRow key={getRowKey(row, index)}>
               {columns.map((column) => (
                 <TableCell
                   key={column.id}

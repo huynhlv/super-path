@@ -42,3 +42,9 @@ export const TRANSACTION_CATEGORIES: TransactionCategoryMeta[] = [
     negative: true,
   },
 ]
+
+/** Comes from the address bar, so anything unknown is ignored. */
+export const readCategory = (
+  value: string | string[] | undefined,
+): TransactionCategory | undefined =>
+  TRANSACTION_CATEGORIES.find((category) => category.value === value)?.value

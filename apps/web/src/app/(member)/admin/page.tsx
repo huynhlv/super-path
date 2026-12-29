@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { AdminImportList } from '@/features/admin/components/AdminImportList'
 import { OverviewSection } from '@/features/admin/components/OverviewSection'
-import { readPage, readView, VIEWS } from '@/features/admin/constants'
+import { readView, VIEWS } from '@/features/admin/constants'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -13,7 +13,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminPage({ searchParams }: PageProps<'/admin'>) {
   const [{ t }, query] = await Promise.all([getI18n(), searchParams])
   const view = readView(query.view)
-  const page = readPage(query.page)
 
   return (
     <>
@@ -42,10 +41,10 @@ export default async function AdminPage({ searchParams }: PageProps<'/admin'>) {
           ))}
         </nav>
         <Suspense
-          key={`${view}-${page}`}
+          key={view}
           fallback={<SuLoading label={t('Loading…')} className="h-64" />}
         >
-          <AdminImportList view={view} page={page} />
+          <AdminImportList view={view} />
         </Suspense>
       </section>
     </>

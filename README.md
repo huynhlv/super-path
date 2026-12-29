@@ -69,6 +69,8 @@ Every call runs on the Next.js server, in three layers:
 
 Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `SuLoading` fallback, so sections load in parallel and fail separately. Never pass the access token to a component. Change data through server actions.
 
+Long lists use `features/paging/ScrollTable.tsx`: the server renders the first page, and a server action loads the next one with the API's cursor when the member scrolls near the end of the table.
+
 ## Statement Imports
 
 `/imports` uploads a statement PDF and lists earlier ones. `/imports/<id>` follows one import: it polls while the API's import worker reads the file, then shows the review form, and finally the confirmed values. The worker must be running (see the backend README).

@@ -1,20 +1,30 @@
 'use client'
 
+import { useOptimistic, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { withQuery } from '@/lib/paging'
 import { TRANSACTION_CATEGORIES } from '../constants'
 import type { TransactionCategory } from '../types'
 
 const ALL_VALUE = 'all'
 
-export interface TransactionFilterProps {
-  category: TransactionCategory | ''
-  onCategoryChange: (category: TransactionCategory | '') => void
-}
-
-export function TransactionFilter({
-  category,
-  onCategoryChange,
-}: TransactionFilterProps) {
+/** The API filters, because the browser does not have every transaction. */
+export function TransactionFilter({ category }: { category?: TransactionCategory }) {
   const { t } = useI18n()
+  const router = useRouter()
+  const [, startTransition] = useTransition()
+  // Shows the choice at once, while the transactions load.
+  const [selected, setSelected] = useOptimistic<string>(category ?? ALL_VALUE)
+
+  function choose(value: string) {
+    startTransition(() => {
+      setSelected(value)
+      router.push(withQuery('/', { category: value === ALL_VALUE ? undefined : value }), {
+        scroll: false,
+      })
+    })
+  }
+
   const options = [
     { value: ALL_VALUE, label: t('All transactions') },
     ...TRANSACTION_CATEGORIES.map((item) => ({
@@ -34,15 +44,9 @@ export function TransactionFilter({
             {t('Filter')}
           </Label>
           <Select
-            value={category || ALL_VALUE}
+            value={selected}
             items={options}
-            onValueChange={(value) => {
-              onCategoryChange(
-                !value || value === ALL_VALUE
-                  ? ''
-                  : (value as TransactionCategory),
-              )
-            }}
+            onValueChange={(value) => choose(value ?? ALL_VALUE)}
           >
             <SelectTrigger
               id="category-filter"

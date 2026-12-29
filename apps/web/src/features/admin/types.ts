@@ -16,13 +16,6 @@ export interface Overview {
   worker_delayed: boolean
 }
 
-export interface Paged<T> {
-  count: number
-  page: number
-  pages: number
-  results: T[]
-}
-
 /** Never holds a name, a file name, or anything read from the statement. */
 export interface AdminImport
   extends Pick<ImportSummary, 'public_id' | 'status' | 'failure' | 'created_at'> {
