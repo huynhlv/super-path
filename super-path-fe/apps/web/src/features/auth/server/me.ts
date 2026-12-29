@@ -1,6 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
-import { memberApi } from './member-api'
+import { memberApi } from '@/lib/member-api'
 
 /** What to offer the user. The API checks permissions again on every request. */
 export interface Me {

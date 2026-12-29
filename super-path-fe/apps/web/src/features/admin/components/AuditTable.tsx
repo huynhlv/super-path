@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { SuDataTableColumn } from '@superpath/ui'
-import { ScrollTable } from '@/features/paging/ScrollTable'
+import { ScrollTable } from '@/components/ScrollTable'
 import { useI18n } from '@/lib/i18n-client'
 import type { CursorPage } from '@/lib/paging'
 import { shortUuid } from '@/lib/uuid'

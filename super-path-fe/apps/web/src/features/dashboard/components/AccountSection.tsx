@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation'
 import { SuEmptyState } from '@superpath/ui'
+import { LoadError } from '@/components/LoadError'
 import { getMe } from '@/features/auth/server/me'
 import { getI18n } from '@/lib/i18n-server'
-import { getAccount } from '../api'
+import { getAccount } from '../server/api'
 import { AccountSummary } from './AccountSummary'
-import { LoadError } from './LoadError'
 import { SummaryGrid } from './SummaryGrid'
 
 export async function AccountSection() {

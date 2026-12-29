@@ -1,5 +1,11 @@
 import 'server-only'
-import type { SessionTokens } from './api'
+
+export interface SessionTokens {
+  access: string
+  accessMaxAge: number
+  refresh: string
+  refreshMaxAge: number
+}
 
 // Cookies are shared between ports on localhost, so these names must differ
 // from the API's own `superpath_refresh`.

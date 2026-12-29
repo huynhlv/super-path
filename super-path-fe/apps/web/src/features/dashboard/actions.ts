@@ -1,8 +1,8 @@
 'use server'
 
+import type { Transaction, TransactionCategory } from '@/features/transactions/types'
 import type { CursorPage } from '@/lib/paging'
-import { getTransactions } from './api'
-import type { Transaction, TransactionCategory } from './types'
+import { getTransactions } from './server/api'
 
 export async function loadTransactions(
   category: TransactionCategory | undefined,

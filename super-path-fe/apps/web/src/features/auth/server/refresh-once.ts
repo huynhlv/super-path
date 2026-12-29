@@ -1,6 +1,6 @@
 import 'server-only'
+import type { SessionTokens } from '@/lib/session'
 import { refreshSession } from './api'
-import type { SessionTokens } from './api'
 
 // The API revokes a refresh token as soon as it is used. Requests sent together
 // (two tabs, or a page and an action) all carry the same one, so they must share

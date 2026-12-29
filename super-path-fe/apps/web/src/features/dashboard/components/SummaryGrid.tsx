@@ -1,6 +1,6 @@
 import { SuStatCard } from '@superpath/ui'
+import { TRANSACTION_CATEGORIES } from '@/features/transactions/constants'
 import { getI18n } from '@/lib/i18n-server'
-import { TRANSACTION_CATEGORIES } from '../constants'
 import type { AccountSummaryData } from '../types'
 
 export interface SummaryGridProps {

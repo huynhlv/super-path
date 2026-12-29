@@ -1,19 +1,13 @@
 import 'server-only'
 import { apiFetch } from '@/lib/api-client'
 import type { Locale } from '@/lib/i18n'
+import type { SessionTokens } from '@/lib/session'
 
 const TRUSTED_ORIGIN = process.env.API_TRUSTED_ORIGIN || 'http://localhost:5173'
 
 const API_REFRESH_COOKIE = 'superpath_refresh'
 // Stop using an access token slightly before the API stops accepting it.
 const EXPIRY_MARGIN_SECONDS = 30
-
-export interface SessionTokens {
-  access: string
-  accessMaxAge: number
-  refresh: string
-  refreshMaxAge: number
-}
 
 export type LoginResult =
   | { ok: true; tokens: SessionTokens }

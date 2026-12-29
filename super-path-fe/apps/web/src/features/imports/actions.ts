@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
-import type { ApiResult } from '@/features/auth/server/member-api'
+import type { ApiResult } from '@/lib/member-api'
 import { getI18n } from '@/lib/i18n-server'
 import {
   confirmImport,

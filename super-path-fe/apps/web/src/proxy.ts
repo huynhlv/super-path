@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import type { SessionTokens } from './features/auth/server/api'
 import { refreshOnce } from './features/auth/server/refresh-once'
 import {
   ACCESS_COOKIE,
   clearSession,
   REFRESH_COOKIE,
   writeSession,
-} from './features/auth/server/session'
+} from './lib/session'
+import type { SessionTokens } from './lib/session'
 
 /**
  * Renews the session before a page renders, because Server Components cannot

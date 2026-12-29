@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { login, logout } from './features/auth/server/api'
-import { ACCESS_COOKIE, REFRESH_COOKIE } from './features/auth/server/session'
+import { ACCESS_COOKIE, REFRESH_COOKIE } from './lib/session'
 import { proxy } from './proxy'
 
 const fetchMock = vi.fn<typeof fetch>()

@@ -1,4 +1,4 @@
-import type { TransactionCategory } from '@/features/dashboard/types'
+import type { TransactionCategory } from '@/features/transactions/types'
 import { centsToText, textToCents } from '@/lib/money'
 import { STATEMENT_FIELDS } from './constants'
 import type { MoneyField, StatementField, StatementValues } from './types'

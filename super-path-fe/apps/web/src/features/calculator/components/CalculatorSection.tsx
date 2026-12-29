@@ -1,5 +1,5 @@
 import { SuEmptyState } from '@superpath/ui'
-import { LoadError } from '@/features/dashboard/components/LoadError'
+import { LoadError } from '@/components/LoadError'
 import { getI18n } from '@/lib/i18n-server'
 import { getStartingPoint } from '../server/api'
 import { Assumptions } from './Assumptions'

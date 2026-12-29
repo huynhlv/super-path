@@ -1,4 +1,4 @@
-import type { TransactionCategory } from '@/features/dashboard/types'
+import type { TransactionCategory } from '@/features/transactions/types'
 import type { CentsAmount, IsoDateString, ResourceId } from '@/types'
 
 export type ImportStatus =

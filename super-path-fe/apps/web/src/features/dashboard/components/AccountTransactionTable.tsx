@@ -1,12 +1,12 @@
 'use client'
 
 import { useCallback } from 'react'
-import { ScrollTable } from '@/features/paging/ScrollTable'
+import { ScrollTable } from '@/components/ScrollTable'
+import { transactionColumns } from '@/features/transactions/components/transaction-columns'
+import type { Transaction, TransactionCategory } from '@/features/transactions/types'
 import { useI18n } from '@/lib/i18n-client'
 import type { CursorPage } from '@/lib/paging'
 import { loadTransactions } from '../actions'
-import type { Transaction, TransactionCategory } from '../types'
-import { transactionColumns } from './transaction-columns'
 
 export interface AccountTransactionTableProps {
   category?: TransactionCategory

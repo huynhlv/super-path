@@ -11,10 +11,10 @@ import {
   SelectValue,
   SuPageHeader,
 } from '@superpath/ui'
+import { TRANSACTION_CATEGORIES } from '@/features/transactions/constants'
+import type { TransactionCategory } from '@/features/transactions/types'
 import { useI18n } from '@/lib/i18n-client'
 import { withQuery } from '@/lib/paging'
-import { TRANSACTION_CATEGORIES } from '../constants'
-import type { TransactionCategory } from '../types'
 
 const ALL_VALUE = 'all'
 

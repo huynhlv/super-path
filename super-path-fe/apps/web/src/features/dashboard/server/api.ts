@@ -1,9 +1,10 @@
 import 'server-only'
 import { cache } from 'react'
-import { memberApi } from '@/features/auth/server/member-api'
+import type { Transaction, TransactionCategory } from '@/features/transactions/types'
+import { memberApi } from '@/lib/member-api'
 import { withQuery } from '@/lib/paging'
 import type { CursorPage } from '@/lib/paging'
-import type { AccountSummaryData, Transaction, TransactionCategory } from './types'
+import type { AccountSummaryData } from '../types'
 
 export const getAccount = cache(() => memberApi<AccountSummaryData>('/member/account/'))
 

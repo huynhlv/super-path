@@ -9,8 +9,9 @@ Next.js member app for SuperPath. The Next.js server handles sign-in and is the 
 ## Structure
 
 - `apps/web`: Next.js App Router application.
-  - `src/features/<name>`: everything that belongs to one feature: components, API calls, business types and constants. `features/auth/server` holds the server-side session code.
-  - `src/lib`: technical helpers with no business knowledge, such as language and API configuration.
+  - `src/features/<name>`: everything that belongs to one feature: components, API calls, business types and constants. A feature may import only the features listed for it in `eslint.config.js`; `features/transactions` holds what `dashboard` and `imports` share.
+  - `src/components`: components with app behaviour that several features use.
+  - `src/lib`: technical helpers with no business knowledge, such as language, the session cookies and API calls.
   - `src/types`: basic types shared by features.
 - `packages/ui`: Shadcn primitives and composed SuperPath `Su*` components.
 
@@ -53,12 +54,12 @@ Session cookies are `Secure` in production builds, so deployments need HTTPS.
 Every call runs on the Next.js server, in three layers:
 
 1. `src/lib/api-client.ts`: the only `fetch`. Adds the base URL, timeout, language and JSON handling.
-2. `src/features/auth/server/member-api.ts`: calls the API as the signed-in member. It reads the access token itself, sends ended sessions to the login page, and returns other failures as results.
-3. `src/features/<name>/api.ts` or `server/api.ts`: one function per endpoint. Reads are wrapped in React's `cache`, so any component can call them without a second request.
+2. `src/lib/member-api.ts`: calls the API as the signed-in member. It reads the access token itself, sends ended sessions to the login page, and returns other failures as results.
+3. `src/features/<name>/server/api.ts`: one function per endpoint. Reads are wrapped in React's `cache`, so any component can call them without a second request.
 
 Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `SuLoading` fallback, so sections load in parallel and fail separately. Never pass the access token to a component. Change data through server actions.
 
-Long lists use `features/paging/ScrollTable.tsx`: the server renders the first page, and a server action loads the next one with the API's cursor when the member scrolls near the end of the table.
+Long lists use `src/components/ScrollTable.tsx`: the server renders the first page, and a server action loads the next one with the API's cursor when the member scrolls near the end of the table.
 
 ## Statement Imports
 
