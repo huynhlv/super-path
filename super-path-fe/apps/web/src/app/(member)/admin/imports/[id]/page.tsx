@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { SuPageHeader } from '@superpath/ui'
 import { AdminError } from '@/features/admin/components/AdminError'
 import { ImportDiagnosis } from '@/features/admin/components/ImportDiagnosis'
 import { getAnyImport } from '@/features/admin/server/api'
 import { ImportStatusBadge } from '@/features/imports/components/ImportStatusBadge'
+import { getI18n } from '@/lib/i18n-server'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()

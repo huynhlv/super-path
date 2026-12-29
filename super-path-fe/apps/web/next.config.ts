@@ -7,15 +7,6 @@ const nextConfig: NextConfig = {
     // Statement PDFs may be 5 MB, plus the form data around them.
     serverActions: { bodySizeLimit: '6mb' },
   },
-  turbopack: {
-    rules: {
-      // The loader itself skips files outside src/.
-      '*.{ts,tsx}': {
-        condition: { not: 'foreign' },
-        loaders: ['./auto-import-loader.mjs'],
-      },
-    },
-  },
 }
 
 export default nextConfig

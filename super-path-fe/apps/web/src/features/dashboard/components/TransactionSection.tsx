@@ -1,3 +1,4 @@
+import { getI18n } from '@/lib/i18n-server'
 import { getTransactions } from '../api'
 import type { TransactionCategory } from '../types'
 import { AccountTransactionTable } from './AccountTransactionTable'

@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/lib/i18n'
 import type { ImportStatus, StatementField } from './types'
 
 /** The API enforces its own limit; this one saves a wasted upload. */

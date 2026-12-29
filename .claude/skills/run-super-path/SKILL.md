@@ -112,9 +112,6 @@ Frontend tests cover session handling only; use the driver for UI behaviour.
   changes, so look in `web.log`, then `api.log`. Only rows loaded by scrolling a table come
   straight from the API.
 - **The round badge at the bottom left of screenshots** is the `next dev` indicator, not the app.
-- **Components used without an import are not a mistake.** `src/auto-imports.d.ts` lists names
-  that `auto-import-loader.mjs` imports at build time. `X is not defined` at runtime means
-  the loader did not run on that file.
 - **Selects are Base UI popups, not `<select>`.** `fill` and native select calls do
   not work on them; use `filter`, `lang` or `select`.
 - **Every driver run is a new browser.** Put `login` in each script. Labels follow

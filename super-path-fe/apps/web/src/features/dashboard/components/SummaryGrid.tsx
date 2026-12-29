@@ -1,3 +1,5 @@
+import { SuStatCard } from '@superpath/ui'
+import { getI18n } from '@/lib/i18n-server'
 import { TRANSACTION_CATEGORIES } from '../constants'
 import type { AccountSummaryData } from '../types'
 

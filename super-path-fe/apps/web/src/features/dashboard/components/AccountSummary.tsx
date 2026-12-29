@@ -1,3 +1,5 @@
+import { Badge, Card, CardContent, SuPageHeader } from '@superpath/ui'
+import { getI18n } from '@/lib/i18n-server'
 import type { AccountSummaryData } from '../types'
 
 export interface AccountSummaryProps {

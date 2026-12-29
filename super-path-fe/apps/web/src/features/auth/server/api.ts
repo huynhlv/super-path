@@ -1,5 +1,6 @@
 import 'server-only'
 import { apiFetch } from '@/lib/api-client'
+import type { Locale } from '@/lib/i18n'
 
 const TRUSTED_ORIGIN = process.env.API_TRUSTED_ORIGIN || 'http://localhost:5173'
 

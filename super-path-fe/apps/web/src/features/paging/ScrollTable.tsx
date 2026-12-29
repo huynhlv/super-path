@@ -1,6 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button, SuAlert, SuDataTable } from '@superpath/ui'
+import type { SuDataTableColumn } from '@superpath/ui'
+import { useI18n } from '@/lib/i18n-client'
 import type { CursorPage } from '@/lib/paging'
 
 export interface ScrollTableProps<T> {

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { SuLoading, SuPageHeader } from '@superpath/ui'
 import { ImportList } from '@/features/imports/components/ImportList'
 import { UploadForm } from '@/features/imports/components/UploadForm'
+import { getI18n } from '@/lib/i18n-server'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()

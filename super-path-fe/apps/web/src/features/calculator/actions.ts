@@ -1,5 +1,6 @@
 'use server'
 
+import { getI18n } from '@/lib/i18n-server'
 import { calculate } from './server/api'
 import type { ProjectionInputs, ScenarioResult } from './types'
 

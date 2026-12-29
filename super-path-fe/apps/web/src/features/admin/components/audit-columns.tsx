@@ -1,3 +1,4 @@
+import type { SuDataTableColumn } from '@superpath/ui'
 import type { createI18n } from '@/lib/i18n'
 import type { AuditEvent } from '../types'
 

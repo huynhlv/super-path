@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { SuLoadingOverlay } from '@superpath/ui'
 import { loading, pageUrl } from './loading'
 
 /** Covers the screen while `active`, such as while a server action is pending. */

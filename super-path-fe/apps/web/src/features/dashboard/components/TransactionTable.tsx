@@ -1,5 +1,7 @@
 'use client'
 
+import { SuDataTable } from '@superpath/ui'
+import { useI18n } from '@/lib/i18n-client'
 import type { Transaction } from '../types'
 import { transactionColumns } from './transaction-columns'
 

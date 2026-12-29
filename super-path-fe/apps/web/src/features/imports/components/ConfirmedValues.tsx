@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import { SuAlert, SuDataTable, SuPageHeader } from '@superpath/ui'
 import { TransactionTable } from '@/features/dashboard/components/TransactionTable'
 import type { Transaction } from '@/features/dashboard/types'
+import { getI18n } from '@/lib/i18n-server'
 import { STATEMENT_FIELDS } from '../constants'
 import type { ImportDetail } from '../types'
 

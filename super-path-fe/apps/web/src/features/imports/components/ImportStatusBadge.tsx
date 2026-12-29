@@ -1,5 +1,7 @@
 'use client'
 
+import { Badge } from '@superpath/ui'
+import { useI18n } from '@/lib/i18n-client'
 import { STATUS_LABELS } from '../constants'
 import type { ImportStatus } from '../types'
 

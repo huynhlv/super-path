@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { isLocale, LOCALE_COOKIE } from '@/lib/i18n'
+import { getI18n } from '@/lib/i18n-server'
 import { login, logout } from './server/api'
 import type { LoginResult } from './server/api'
 import { clearSession, REFRESH_COOKIE, writeSession } from './server/session'

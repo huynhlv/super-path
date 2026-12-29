@@ -33,20 +33,9 @@ Open `http://localhost:3003`.
 
 Both are server-only. Never give them a `NEXT_PUBLIC_` prefix.
 
-## Auto-Imports
+## Language
 
-UI components and language helpers (`useI18n`, `getI18n`) need no import in `apps/web/src`:
-
-```tsx
-export function SaveButton() {
-  const { t } = useI18n()
-  return <Button>{t('Sign in')}</Button>
-}
-```
-
-They are listed in `apps/web/src/auto-imports.d.ts`; add a line there to make another general-purpose name available. Business types and constants are imported explicitly from the feature that owns them. `auto-import-loader.mjs` adds the real import to each file at build time. Use `useI18n` in client components and `getI18n` in server code.
-
-Vitest does not run this loader, so files that tests load need explicit imports.
+Use `useI18n` from `@/lib/i18n-client` in client components and `getI18n` from `@/lib/i18n-server` in server code. Text not found in `src/locales/vi.json` is a type error.
 
 ## Sessions
 

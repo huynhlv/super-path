@@ -1,3 +1,5 @@
+import { Card, CardContent, SuPageHeader } from '@superpath/ui'
+import { getI18n } from '@/lib/i18n-server'
 import type { CalculatorRules } from '../types'
 
 export async function Assumptions({ rules }: { rules: CalculatorRules }) {

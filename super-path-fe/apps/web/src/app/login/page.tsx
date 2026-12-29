@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import { Card, CardContent, CardHeader, CardTitle, SuBrandMark } from '@superpath/ui'
 import { LanguageSelect } from '@/features/auth/components/LanguageSelect'
 import { LoginForm } from '@/features/auth/components/LoginForm'
+import { getI18n } from '@/lib/i18n-server'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()

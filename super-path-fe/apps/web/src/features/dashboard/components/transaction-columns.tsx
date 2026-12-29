@@ -1,3 +1,5 @@
+import { Badge } from '@superpath/ui'
+import type { SuDataTableColumn } from '@superpath/ui'
 import type { createI18n } from '@/lib/i18n'
 import { TRANSACTION_CATEGORIES } from '../constants'
 import type { Transaction, TransactionCategory } from '../types'

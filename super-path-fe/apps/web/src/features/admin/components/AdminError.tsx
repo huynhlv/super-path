@@ -1,4 +1,6 @@
+import { SuEmptyState } from '@superpath/ui'
 import { LoadError } from '@/features/dashboard/components/LoadError'
+import { getI18n } from '@/lib/i18n-server'
 
 /** Why an admin section is missing: no permission, or a failure worth retrying. */
 export async function AdminError({

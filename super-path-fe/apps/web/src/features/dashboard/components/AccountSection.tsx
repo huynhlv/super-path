@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
+import { SuEmptyState } from '@superpath/ui'
 import { getMe } from '@/features/auth/server/me'
+import { getI18n } from '@/lib/i18n-server'
 import { getAccount } from '../api'
 import { AccountSummary } from './AccountSummary'
 import { LoadError } from './LoadError'

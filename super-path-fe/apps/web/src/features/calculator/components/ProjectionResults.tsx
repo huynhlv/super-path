@@ -1,5 +1,9 @@
 'use client'
 
+import { Card, CardContent, SuAlert, SuDataTable, SuPageHeader } from '@superpath/ui'
+import type { SuDataTableColumn } from '@superpath/ui'
+import type { MessageKey } from '@/lib/i18n'
+import { useI18n } from '@/lib/i18n-client'
 import { SCENARIO_COLORS } from '../constants'
 import { toSeries } from '../chart'
 import type { ScenarioResult } from '../types'

@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/lib/i18n'
 import type { AccountTotals, TransactionCategory } from './types'
 
 export interface TransactionCategoryMeta {

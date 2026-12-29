@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { SuAlert, SuLoading, SuPageHeader } from '@superpath/ui'
 import { CalculatorSection } from '@/features/calculator/components/CalculatorSection'
+import { getI18n } from '@/lib/i18n-server'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()

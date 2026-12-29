@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react'
 import { ScrollTable } from '@/features/paging/ScrollTable'
+import { useI18n } from '@/lib/i18n-client'
 import type { CursorPage } from '@/lib/paging'
 import { loadTransactions } from '../actions'
 import type { Transaction, TransactionCategory } from '../types'

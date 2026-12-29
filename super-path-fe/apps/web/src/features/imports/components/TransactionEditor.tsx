@@ -1,6 +1,17 @@
 'use client'
 
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@superpath/ui'
 import { TRANSACTION_CATEGORIES } from '@/features/dashboard/constants'
+import { useI18n } from '@/lib/i18n-client'
 import type { DraftTransaction } from '../draft'
 import type { ImportIssue } from '../types'
 import { describedBy, FieldNotes } from './FieldNotes'

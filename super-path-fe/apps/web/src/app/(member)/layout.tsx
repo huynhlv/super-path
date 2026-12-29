@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { AppHeader } from '@/features/auth/components/AppHeader'
 import { HeaderForRole } from '@/features/auth/components/HeaderForRole'
+import { getI18n } from '@/lib/i18n-server'
 
 export default async function MemberLayout({ children }: { children: ReactNode }) {
   const { t } = await getI18n()

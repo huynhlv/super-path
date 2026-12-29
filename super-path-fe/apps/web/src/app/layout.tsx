@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { LocaleProvider } from '@/lib/i18n-client'
+import { getI18n } from '@/lib/i18n-server'
 import { GlobalLoading } from '@/lib/loading-client'
 import './globals.css'
 

@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
+import { Card, CardContent } from '@superpath/ui'
+import { useI18n } from '@/lib/i18n-client'
 import type { CentsAmount } from '@/types'
 import { ageTicks, axisTicks } from '../chart'
 import { SCENARIO_COLORS } from '../constants'

@@ -1,5 +1,8 @@
 import Link from 'next/link'
+import { SuDataTable } from '@superpath/ui'
+import type { SuDataTableColumn } from '@superpath/ui'
 import { LoadError } from '@/features/dashboard/components/LoadError'
+import { getI18n } from '@/lib/i18n-server'
 import { listImports } from '../server/api'
 import type { ImportSummary } from '../types'
 import { ImportStatusBadge } from './ImportStatusBadge'

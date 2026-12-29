@@ -1,3 +1,5 @@
+import { Input, Label } from '@superpath/ui'
+
 export interface CalculatorFieldProps {
   /** The value's path in the API request. Also the input's id. */
   path: string

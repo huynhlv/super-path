@@ -1,6 +1,17 @@
 'use client'
 
 import { useTransition } from 'react'
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@superpath/ui'
+import { LOCALE_OPTIONS } from '@/lib/i18n'
+import { useI18n } from '@/lib/i18n-client'
+import { useLoading } from '@/lib/loading-client'
 import { setLocaleAction } from '../actions'
 
 export function LanguageSelect() {

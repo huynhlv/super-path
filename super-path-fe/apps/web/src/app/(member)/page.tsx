@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { SuLoading } from '@superpath/ui'
 import { AccountSection } from '@/features/dashboard/components/AccountSection'
 import { TransactionSection } from '@/features/dashboard/components/TransactionSection'
 import { readCategory } from '@/features/dashboard/constants'
+import { getI18n } from '@/lib/i18n-server'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()

@@ -2,6 +2,16 @@
 
 import { useOptimistic, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SuPageHeader,
+} from '@superpath/ui'
+import { useI18n } from '@/lib/i18n-client'
 import { withQuery } from '@/lib/paging'
 import { TRANSACTION_CATEGORIES } from '../constants'
 import type { TransactionCategory } from '../types'

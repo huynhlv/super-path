@@ -1,3 +1,5 @@
+import { SuPageHeader } from '@superpath/ui'
+import { getI18n } from '@/lib/i18n-server'
 import type { ImportEvent } from '../types'
 
 export async function ImportHistory({ events }: { events: ImportEvent[] }) {

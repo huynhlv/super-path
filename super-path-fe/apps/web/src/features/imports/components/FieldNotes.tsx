@@ -1,3 +1,4 @@
+import { useI18n } from '@/lib/i18n-client'
 import type { ImportIssue } from '../types'
 
 export const notesId = (path: string) => `${path}-notes`
