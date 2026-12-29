@@ -91,6 +91,8 @@ Both seed commands refuse to run unless `DEBUG` is on, because the demo password
 | `SECURE_HSTS_SECONDS` | `3600` | How long browsers insist on HTTPS; raise it once HTTPS works |
 | `TRUST_PROXY_SSL_HEADER` | `false` | Trust `X-Forwarded-Proto`. Needed behind a proxy that ends HTTPS, and safe only if that proxy always sets or removes the header |
 
+The `Dockerfile` builds one image for the API (Gunicorn) and the worker (`python src/manage.py process_imports`), with the production settings as the default. Set `WEB_CONCURRENCY` for the number of API processes. Both containers need the same volume at `/data/statements`. Logs go to stderr.
+
 The baseline health endpoint is `GET /api/v1/health/`.
 
 ## Statement Imports

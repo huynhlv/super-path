@@ -8,6 +8,27 @@ A key feature is **Superannuation Statement Intelligence**: members can upload a
 
 The project focuses on combining a user-friendly interface with reliable backend services, data validation, and secure document processing.
 
+![The account page](super-path-fe/docs/screenshots/dashboard.png)
+
+## Quick Start
+
+With Docker running:
+
+```bash
+docker compose up --build --wait
+```
+
+Open `http://localhost:3000` in Chrome or Firefox (Safari does not keep secure cookies over plain HTTP) and sign in. The password is always `Synthetic-Password-123`.
+
+| Username | What to see |
+|---|---|
+| `sarah-synthetic` | A member: account, statement import, calculator |
+| `admin-synthetic` | An administrator: import monitoring and audit history |
+
+To try an import, upload `super-path-be/samples/synthetic-statement-2025-h2.pdf`. Every start resets Sarah's account. `docker compose down --volumes` removes everything. Set `WEB_PORT` if port 3000 is taken.
+
+To work on the code, follow the README of [the back end](super-path-be/README.md) and [the front end](super-path-fe/README.md).
+
 ## Key Features
 
 ### 1. Member Dashboard
@@ -71,7 +92,7 @@ This project demonstrates practical software engineering skills in:
 - Data validation and error handling.
 - Database design and data integrity.
 - Automated testing and maintainable code architecture.
-- Containerised PostgreSQL and Redis for local development.
+- Container images for the web app, the API and the import worker.
 
 ## Repository Structure
 
