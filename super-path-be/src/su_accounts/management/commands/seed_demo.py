@@ -1,21 +1,19 @@
 from datetime import date
 from typing import Any
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 
 from su_accounts.models import MemberAccount, Transaction
 from su_accounts.services.accounts import grant_owner_access
+from sucore.demo import read_demo_password
 
 
 class Command(BaseCommand):
     help = 'Create or reset synthetic member account demo data'
 
     def handle(self, *args: Any, **options: Any) -> None:
-        # The password is public, so it must never exist on a real server.
-        if not settings.DEBUG:
-            raise CommandError('The demo member can only be created when DEBUG is on.')
+        password = read_demo_password()
         User = get_user_model()
         user, _ = User.objects.update_or_create(
             username='sarah-synthetic',
@@ -24,7 +22,7 @@ class Command(BaseCommand):
                 'last_name': 'Member',
             },
         )
-        user.set_password('Synthetic-Password-123')
+        user.set_password(password)
         user.save()
 
         account, _ = MemberAccount.objects.update_or_create(

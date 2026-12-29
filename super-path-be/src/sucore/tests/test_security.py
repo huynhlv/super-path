@@ -1,4 +1,5 @@
 from datetime import timedelta
+from secrets import token_urlsafe
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
 
 class JwtAuthenticationTests(TestCase):
     ORIGIN = 'https://app.example.test'
-    PASSWORD = 'Synthetic-Password-123'
+    PASSWORD = token_urlsafe()
 
     def setUp(self) -> None:
         self.enterContext(self.settings(

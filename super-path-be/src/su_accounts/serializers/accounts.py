@@ -52,11 +52,15 @@ class MemberAccountSerializer(serializers.ModelSerializer[MemberAccount]):
         user: User = self.context['request'].user
         return user.get_full_name() or user.username
 
-    @extend_schema_field(StatementPeriodSerializer)
-    def get_statement_period(self, account: MemberAccount) -> dict[str, Any]:
+    @extend_schema_field(StatementPeriodSerializer(allow_null=True))
+    def get_statement_period(self, account: MemberAccount) -> dict[str, Any] | None:
+        """Null until the first statement is confirmed."""
+        period = account.statement_period
+        if period is None:
+            return None
         return StatementPeriodSerializer({
-            'start': account.statement_period_start,
-            'end': account.statement_period_end,
+            'start': period[0],
+            'end': period[1],
         }).data
 
     @extend_schema_field(AccountTotalsSerializer)

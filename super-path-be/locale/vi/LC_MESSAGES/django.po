@@ -231,3 +231,14 @@ msgstr "Số giá trị đã sửa: %(count)s"
 #, python-format
 msgid "Warnings accepted: %(count)s"
 msgstr "Số cảnh báo đã chấp nhận: %(count)s"
+
+msgid "This username is already taken."
+msgstr "Tên đăng nhập này đã được sử dụng."
+
+msgid "Use only unaccented letters, numbers and @ . + - _"
+msgstr "Chỉ dùng chữ cái không dấu, chữ số và @ . + - _"
+
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Mật khẩu này quá ngắn. Mật khẩu phải có ít nhất %d ký tự."

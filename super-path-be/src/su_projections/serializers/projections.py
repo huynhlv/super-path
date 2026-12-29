@@ -100,7 +100,8 @@ class RulesSerializer(serializers.Serializer[Any]):
 
 class StartingPointSerializer(serializers.Serializer[Any]):
     current_balance_cents = serializers.IntegerField()
-    balance_date = serializers.DateField()
+    balance_date = serializers.DateField(
+        allow_null=True, help_text='Null until the first statement is confirmed.')
     annual_costs_cents = serializers.IntegerField()
     rules = RulesSerializer()
 

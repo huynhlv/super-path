@@ -122,6 +122,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Create a member with an empty account, and sign them in. */
+        post: operations["auth_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -495,7 +512,7 @@ export interface components {
             readonly uuid: string;
             readonly fund_name: string;
             readonly member_name: string;
-            readonly statement_period: components["schemas"]["StatementPeriod"];
+            readonly statement_period: components["schemas"]["StatementPeriod"] | null;
             readonly opening_balance_cents: number;
             readonly closing_balance_cents: number;
             readonly totals: components["schemas"]["AccountTotals"];
@@ -542,6 +559,10 @@ export interface components {
             closing_balance_cents: number;
             closing_balance_today_cents: number;
         };
+        Register: {
+            username: string;
+            password: string;
+        };
         Review: {
             revision: number;
             values: components["schemas"]["StatementValues"];
@@ -579,8 +600,11 @@ export interface components {
         SeverityEnum: "error" | "warning";
         StartingPoint: {
             current_balance_cents: number;
-            /** Format: date */
-            balance_date: string;
+            /**
+             * Format: date
+             * @description Null until the first statement is confirmed.
+             */
+            balance_date: string | null;
             annual_costs_cents: number;
             rules: components["schemas"]["Rules"];
         };
@@ -669,6 +693,7 @@ export type Projection = components['schemas']['Projection'];
 export type ProjectionTotals = components['schemas']['ProjectionTotals'];
 export type ProjectionWarning = components['schemas']['ProjectionWarning'];
 export type ProjectionYear = components['schemas']['ProjectionYear'];
+export type Register = components['schemas']['Register'];
 export type Review = components['schemas']['Review'];
 export type Rules = components['schemas']['Rules'];
 export type Scenario = components['schemas']['Scenario'];
@@ -821,6 +846,31 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessToken"];
+                };
+            };
+        };
+    };
+    auth_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Register"];
+                "application/x-www-form-urlencoded": components["schemas"]["Register"];
+                "multipart/form-data": components["schemas"]["Register"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

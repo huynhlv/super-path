@@ -26,6 +26,7 @@ export function LoginForm({ notice }: { notice?: string }) {
           name="username"
           type="text"
           autoComplete="username"
+          autoCapitalize="none"
           required
           defaultValue={state.username}
           className="h-10"
@@ -41,7 +42,11 @@ export function LoginForm({ notice }: { notice?: string }) {
           autoComplete="current-password"
           required
           className="h-10"
+          aria-describedby="password-hint"
         />
+        <p id="password-hint" className="text-xs text-muted-foreground">
+          {t('Forgot your password? Contact an administrator to reset it.')}
+        </p>
       </div>
 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>

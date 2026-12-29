@@ -15,7 +15,7 @@ export async function AccountSection() {
     return (
       <>
         <AccountSummary account={result.data} />
-        <SummaryGrid account={result.data} />
+        {result.data.statement_period && <SummaryGrid account={result.data} />}
       </>
     )
   }

@@ -40,8 +40,8 @@ Use `useI18n` from `@/lib/i18n-client` in client components and `getI18n` from `
 
 ## Sessions
 
-1. The login form calls a server action, which signs in to the API and stores both tokens in `HttpOnly` cookies on the Next.js origin. No token reaches browser JavaScript.
-2. `src/proxy.ts` runs before each page. When the access cookie has expired, it renews the session, because Server Components cannot set cookies. It also redirects between `/` and `/login`.
+1. The login and registration forms call server actions, which sign in to the API and store both tokens in `HttpOnly` cookies on the Next.js origin. No token reaches browser JavaScript.
+2. `src/proxy.ts` runs before each page. When the access cookie has expired, it renews the session, because Server Components cannot set cookies. It also redirects visitors to `/login`, and members away from `/login` and `/register`.
 3. Pages load data on the server with the access token. The API authorizes every request; the proxy is not a security boundary.
 4. Sign-out revokes the refresh token on the API before clearing the cookies. If the API is unavailable, the user stays signed in and sees an error.
 

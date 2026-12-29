@@ -1,5 +1,6 @@
 from datetime import date
 from importlib import import_module
+from secrets import token_urlsafe
 
 from django.apps import apps
 from django.contrib.auth import get_user_model
@@ -10,12 +11,14 @@ from rest_framework.test import APIClient
 from su_accounts.constants.permissions import VIEW_ACCOUNT
 from su_accounts.models import MemberAccount, Transaction
 
+PASSWORD = token_urlsafe()
+
 
 class MemberAccountApiTests(TestCase):
     def setUp(self) -> None:
         self.user = get_user_model().objects.create_user(
             username='sarah-synthetic',
-            password='Synthetic-Password-123',
+            password=PASSWORD,
             first_name='Sarah',
             last_name='Member',
         )
@@ -35,7 +38,7 @@ class MemberAccountApiTests(TestCase):
             amount_cents=250000,
         )
         self.client = APIClient()
-        token = self.client.post('/api/v1/auth/login/', {'username': 'sarah-synthetic', 'password': 'Synthetic-Password-123'}).json()['access']
+        token = self.client.post('/api/v1/auth/login/', {'username': 'sarah-synthetic', 'password': PASSWORD}).json()['access']
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 
     def test_member_can_read_own_account_summary(self) -> None:
@@ -85,8 +88,8 @@ class MemberAccountApiTests(TestCase):
         self.assertIsNotNone(self.transaction.uuid)
 
     def test_member_with_no_account_gets_empty_account_response(self) -> None:
-        other = get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
-        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
+        other = get_user_model().objects.create_user(username='no-account', password=PASSWORD)
+        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': PASSWORD}).json()['access']
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 
@@ -101,8 +104,8 @@ class MemberAccountApiTests(TestCase):
         self.assertEqual(response.json()['detail'], 'Danh mục không hợp lệ.')
 
     def test_no_account_error_is_translated(self) -> None:
-        get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
-        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
+        get_user_model().objects.create_user(username='no-account', password=PASSWORD)
+        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': PASSWORD}).json()['access']
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 

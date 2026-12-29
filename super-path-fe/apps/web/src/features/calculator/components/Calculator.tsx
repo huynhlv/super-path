@@ -150,14 +150,18 @@ export function Calculator({ start }: { start: StartingPoint }) {
               {memberField('current_balance_cents', {
                 label: t('Current superannuation balance'),
                 kind: 'money',
-                hint: t('From your account at {{date}}.', {
-                  date: formatDate(start.balance_date),
-                }),
+                hint: start.balance_date
+                  ? t('From your account at {{date}}.', {
+                      date: formatDate(start.balance_date),
+                    })
+                  : undefined,
               })}
               {memberField('annual_costs_cents', {
                 label: t('Yearly fees and insurance premiums'),
                 kind: 'money',
-                hint: t('Estimated from your latest statement period.'),
+                hint: start.balance_date
+                  ? t('Estimated from your latest statement period.')
+                  : undefined,
               })}
               {memberField('salary_growth_percent', {
                 label: t('Yearly salary growth'),

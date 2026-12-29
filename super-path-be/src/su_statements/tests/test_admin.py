@@ -2,6 +2,7 @@ import json
 from base64 import b64decode, b64encode
 from datetime import timedelta
 from io import StringIO
+from secrets import token_urlsafe
 from urllib.parse import parse_qs
 
 from django.contrib.auth import get_user_model
@@ -205,10 +206,18 @@ class AdminMonitoringTests(AdminTestCase):
 
 
 class SeedAdminsTests(ImportTestCase):
+    @override_settings(DEBUG=True)
+    def test_a_strong_password_must_be_chosen(self) -> None:
+        for password in ('', 'password'):
+            with self.subTest(password=password), override_settings(DEMO_PASSWORD=password):
+                with self.assertRaisesMessage(CommandError, 'DEMO_PASSWORD'):
+                    call_command('seed_admins')
+        self.assertFalse(get_user_model().objects.filter(username='admin-synthetic').exists())
+
     def test_only_for_development(self) -> None:
         with self.assertRaises(CommandError):
             call_command('seed_admins')
-        with override_settings(DEBUG=True):
+        with override_settings(DEBUG=True, DEMO_PASSWORD=token_urlsafe()):
             call_command('seed_admins', stdout=StringIO())
             call_command('seed_admins', stdout=StringIO())
 

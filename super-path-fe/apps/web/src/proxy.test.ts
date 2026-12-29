@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { NextRequest } from 'next/server'
-import { login, logout } from './features/auth/server/api'
+import { login, logout, register } from './features/auth/server/api'
 import { ACCESS_COOKIE, REFRESH_COOKIE } from './lib/session'
 import { proxy } from './proxy'
 
@@ -37,6 +37,8 @@ test('visitors are sent to the login page and members away from it', async () =>
   expect(location(await visit('/'))).toBe('/login')
   expect(location(await visit('/login'))).toBeUndefined()
   expect(location(await visit('/login', { [ACCESS_COOKIE]: 'a' }))).toBe('/')
+  expect(location(await visit('/register'))).toBeUndefined()
+  expect(location(await visit('/register', { [ACCESS_COOKIE]: 'a' }))).toBe('/')
   expect(location(await visit('/', { [ACCESS_COOKIE]: 'a' }))).toBeUndefined()
   expect(fetchMock).not.toHaveBeenCalled()
 })
@@ -117,6 +119,27 @@ test('login separates rejected credentials from an API failure', async () => {
 
   fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
   await expect(login('a', 'b', 'en')).rejects.toThrow('503')
+})
+
+test('registration separates values to correct from an API failure', async () => {
+  fetchMock.mockResolvedValueOnce(tokenResponse())
+  await expect(register('a', 'b', 'en')).resolves.toMatchObject({
+    ok: true,
+    tokens: { access: ACCESS, refresh: REFRESH },
+  })
+
+  fetchMock.mockResolvedValueOnce(
+    new Response(JSON.stringify({ username: ['Taken'], password: ['Short', 'Common'] }), {
+      status: 400,
+    }),
+  )
+  await expect(register('a', 'b', 'en')).resolves.toEqual({
+    ok: false,
+    fieldErrors: { username: 'Taken', password: 'Short' },
+  })
+
+  fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
+  await expect(register('a', 'b', 'en')).rejects.toThrow('503')
 })
 
 test('logout reports a failure', async () => {

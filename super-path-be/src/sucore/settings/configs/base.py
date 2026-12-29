@@ -215,6 +215,9 @@ AUTH_SESSION_CACHE_SECONDS = 60
 AUTH_LOGIN_ATTEMPT_LIMIT = 10
 AUTH_LOGIN_ATTEMPT_WINDOW = timedelta(minutes=15)
 
+# For the seed commands only. There is no default, so no password is ever public.
+DEMO_PASSWORD = env('DEMO_PASSWORD', default='')
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'su_auth.authentication.SessionJWTAuthentication',

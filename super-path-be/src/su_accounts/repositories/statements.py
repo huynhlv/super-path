@@ -14,8 +14,9 @@ def create_statement(account: MemberAccount, values: Mapping[str, Any]) -> State
 
 def period_is_taken(account: MemberAccount, start: date, end: date) -> bool:
     """Whether the account already has data for any part of the period."""
+    current = account.statement_period
     return (
-        (account.statement_period_start <= end and account.statement_period_end >= start)
+        (current is not None and current[0] <= end and current[1] >= start)
         or account.statements.overlapping(start, end).exists()
         or account.transactions.in_period(start, end).exists()
     )

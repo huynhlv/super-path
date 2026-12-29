@@ -137,6 +137,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/AccessToken'
           description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: Create a member with an empty account, and sign them in.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessToken'
+          description: ''
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -1002,6 +1027,7 @@ components:
         statement_period:
           allOf:
           - $ref: '#/components/schemas/StatementPeriod'
+          nullable: true
           readOnly: true
         opening_balance_cents:
           type: integer
@@ -1128,6 +1154,20 @@ components:
       - investment_earnings_cents
       - opening_balance_cents
       - salary_sacrifice_cents
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - password
+      - username
     Review:
       type: object
       properties:
@@ -1236,6 +1276,8 @@ components:
         balance_date:
           type: string
           format: date
+          nullable: true
+          description: Null until the first statement is confirmed.
         annual_costs_cents:
           type: integer
         rules:

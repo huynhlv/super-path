@@ -5,8 +5,8 @@ import { redirect } from 'next/navigation'
 import { isLocale, LOCALE_COOKIE } from '@/lib/i18n'
 import { getI18n } from '@/lib/i18n-server'
 import { clearSession, REFRESH_COOKIE, writeSession } from '@/lib/session'
-import { login, logout } from './server/api'
-import type { LoginResult } from './server/api'
+import { login, logout, register } from './server/api'
+import type { LoginResult, RegisterResult } from './server/api'
 
 export interface LoginState {
   error: string
@@ -43,6 +43,39 @@ export async function loginAction(
       username,
     }
   }
+
+  writeSession(await cookies(), result.tokens)
+  redirect('/')
+}
+
+export interface RegisterState {
+  username: string
+  error?: string
+  /** By the name of the input. */
+  fieldErrors?: Record<string, string>
+}
+
+export async function registerAction(
+  _previous: RegisterState,
+  formData: FormData,
+): Promise<RegisterState> {
+  const { t, locale } = await getI18n()
+  const [username, password, confirmation] = ['username', 'password', 'confirm_password'].map(
+    (name) => String(formData.get(name) ?? ''),
+  )
+  // The API never sees the confirmation. It decides everything else.
+  if (password !== confirmation) {
+    return { username, fieldErrors: { confirm_password: t('The passwords do not match.') } }
+  }
+
+  let result: RegisterResult
+  try {
+    result = await register(username, password, locale)
+  } catch (error) {
+    console.error('Registration request failed', error)
+    return { username, error: t('Unable to reach SuperPath. Please try again.') }
+  }
+  if (!result.ok) return { username, fieldErrors: result.fieldErrors }
 
   writeSession(await cookies(), result.tokens)
   redirect('/')

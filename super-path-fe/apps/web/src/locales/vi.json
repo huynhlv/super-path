@@ -233,5 +233,19 @@
   "A demonstration superannuation member platform with synthetic data. Not financial advice.": "Nền tảng minh họa cho thành viên quỹ hưu trí, dùng dữ liệu mô phỏng. Không phải tư vấn tài chính.",
   "Review a statement": "Xem lại sao kê",
   "Import details": "Chi tiết lần nhập",
-  "Skip to content": "Chuyển đến nội dung"
+  "Skip to content": "Chuyển đến nội dung",
+  "New to SuperPath?": "Bạn mới dùng SuperPath?",
+  "Create an account": "Tạo tài khoản",
+  "Create your SuperPath account": "Tạo tài khoản SuperPath",
+  "Create account": "Tạo tài khoản",
+  "Already have an account?": "Đã có tài khoản?",
+  "It is free and needs no email address. This is a demonstration, so do not use real personal details.": "Miễn phí và không cần địa chỉ email. Đây là bản minh họa, vì vậy đừng dùng thông tin cá nhân thật.",
+  "Unaccented letters, numbers and @ . + - _": "Chữ cái không dấu, chữ số và @ . + - _",
+  "At least 8 characters, and not only numbers.": "Ít nhất 8 ký tự và không chỉ gồm chữ số.",
+  "Confirm password": "Xác nhận mật khẩu",
+  "If you forget it, contact an administrator to reset it.": "Nếu quên, hãy liên hệ quản trị viên để đặt lại mật khẩu.",
+  "Forgot your password? Contact an administrator to reset it.": "Quên mật khẩu? Hãy liên hệ quản trị viên để đặt lại.",
+  "The passwords do not match.": "Hai mật khẩu không khớp.",
+  "Your account is empty": "Tài khoản của bạn còn trống",
+  "Import a superannuation statement to see your balance, contributions and fees here.": "Nhập một sao kê hưu trí để xem số dư, khoản đóng góp và phí tại đây."
 }

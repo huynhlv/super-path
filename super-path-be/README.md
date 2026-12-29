@@ -29,7 +29,7 @@ src/
 │   ├── urls.py
 │   ├── wsgi.py
 │   └── asgi.py
-├── su_auth/            # sessions, sign-in limits, cleanup
+├── su_auth/            # registration, sessions, sign-in limits, cleanup
 ├── su_accounts/        # accounts, confirmed statements, transactions
 ├── su_statements/      # statement imports up to confirmation, and their monitoring
 └── su_projections/     # retirement calculator; stores nothing
@@ -68,9 +68,14 @@ uv sync
 cp .env.example .env
 docker compose up -d
 uv run python src/manage.py migrate
-uv run python src/manage.py seed_demo
-uv run python src/manage.py seed_admins
 uv run python src/manage.py runserver
+```
+
+Create a member in the web app, or with `POST /api/v1/auth/register/`. For ready-made synthetic users, set `DEMO_PASSWORD` in `.env` to a password of your choice, then run:
+
+```bash
+uv run python src/manage.py seed_demo      # sarah-synthetic, a member with transactions
+uv run python src/manage.py seed_admins    # admin-synthetic and support-synthetic
 ```
 
 Uploads stay queued until the import worker runs. Start it in a second terminal:
@@ -81,7 +86,9 @@ uv run python src/manage.py process_imports
 
 PostgreSQL is required. Django and Docker Compose both read `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` from `.env`; Django also reads `POSTGRES_HOST` and `POSTGRES_PORT`. The example credentials are for local development only. CI reads its database credentials from the `CI_POSTGRES_DB`, `CI_POSTGRES_USER`, and `CI_POSTGRES_PASSWORD` GitHub Actions secrets.
 
-Both seed commands refuse to run unless `DEBUG` is on, because the demo password is public.
+To reset a member's forgotten password, sign in to the Django admin site (`/admin/`) as a superuser, open the user and choose **Reset password**. Create a superuser with `uv run python src/manage.py createsuperuser`. The import administrator roles cannot reset passwords.
+
+Both seed commands refuse to run without `DEMO_PASSWORD`, with a weak one, or when `DEBUG` is off. There is no default password.
 
 `manage.py` uses the development settings. `wsgi.py` and `asgi.py` use the production ones unless `DJANGO_SETTINGS_MODULE` says otherwise. On a server, set `DJANGO_SETTINGS_MODULE=sucore.settings.environments.production` for `manage.py` too, including the import worker. Production settings read:
 
@@ -119,7 +126,7 @@ Any import that is not confirmed can be discarded.
 - `uuid` is random and says nothing about the primary key. Money is integer cents, signed by its effect on the balance, so fees and insurance premiums are normally negative.
 - Four representations are kept apart: `raw_text`, `extracted_values` (as printed, with confidence and warnings), `normalised_values`, and the confirmed `Statement` row. `reviewed_values` is the member's working copy. Extraction is written once.
 - Each issue has a `severity`. An `error` blocks confirmation. A `warning` must be acknowledged by its `key`. `revision` ties both to the values the member saw; an outdated one returns `409`.
-- Confirmation is one transaction. It adds the transactions, and replaces the account's balances and period only if the statement is newer. A period the account already has data for is refused.
+- Confirmation is one transaction. It adds the transactions, and replaces the account's fund, balances and period only if the statement is newer or the account is still empty. A period the account already has data for is refused.
 - Access follows the member's account: reading needs `view_memberaccount`, everything else `change_memberaccount`.
 - PDFs are stored under `STATEMENT_STORAGE_DIR` (default `media/statements`), are never served, and must be reachable by both the API and the worker. Limits (5 MB, 40 pages, 30 seconds) are in the settings.
 - `process_imports` uses PostgreSQL as its queue, so several can run at once. An import held for over 5 minutes is marked failed and can be retried.
@@ -142,7 +149,7 @@ Read-only endpoints under `/api/v1/admin/`, for administrators who diagnose impo
 - Responses never contain names, file names, statement text or amounts. A member is only an opaque `member_reference`.
 - A role gives no access to member endpoints, and administrators cannot retry or discard a member's import.
 - `GET /api/v1/me/` tells the web app which pages to offer. It is not a security check.
-- `uv run python src/manage.py seed_admins` creates `admin-synthetic` and `support-synthetic` with the demo password. It runs only when `DEBUG` is on, and leaves member data alone.
+- `uv run python src/manage.py seed_admins` creates `admin-synthetic` and `support-synthetic` with `DEMO_PASSWORD`. It runs only when `DEBUG` is on, and leaves member data alone.
 
 ## Retirement Projections
 
@@ -205,7 +212,8 @@ uv run python src/manage.py test su_accounts su_statements su_projections sucore
 
 - JWT access and refresh authentication
 - Short-lived access tokens and revocable refresh state
-- `POST /api/v1/auth/login/` returns only the access token; the refresh token is set as an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api/v1/auth/`
+- `POST /api/v1/auth/register/` is open to everyone: it creates a member with an empty account and signs them in. No email address is asked for. Usernames are unique whatever their case, and passwords must pass Django's validators
+- `POST /api/v1/auth/login/` and `register/` return only the access token; the refresh token is set as an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api/v1/auth/`
 - `POST /api/v1/auth/refresh/` rotates the cookie; `POST /api/v1/auth/logout/` revokes and clears it. Both require an `Origin` listed in `CORS_ALLOWED_ORIGINS`
 - Each sign-in is an `AuthSession` whose ID is in both tokens. Logout revokes it, which stops its access tokens immediately
 - Session checks are cached in Redis (`REDIS_URL`) for 60 seconds, and logout updates the cache at once. If Redis is down, checks go to PostgreSQL; if it fails during a logout, a cached session can stay valid for up to 60 seconds
@@ -219,4 +227,4 @@ uv run python src/manage.py test su_accounts su_statements su_projections sucore
 
 ## Boundary
 
-Database primary keys remain internal. API routes and responses identify records by random UUID. Every endpoint requires sign-in. Views check permissions with `permission_classes`, using the classes in each app's `permissions.py`; services expect that to have happened. Member services are given the member's account and only look inside it.
+Database primary keys remain internal. API routes and responses identify records by random UUID. Every endpoint requires sign-in, except health and the ones under `auth/`. Views check permissions with `permission_classes`, using the classes in each app's `permissions.py`; services expect that to have happened. Member services are given the member's account and only look inside it.

@@ -13,19 +13,24 @@ def exists_for_user(user: User) -> bool:
     return MemberAccount.objects.owned_by(user).exists()
 
 
+def create_empty(user: User) -> MemberAccount:
+    return MemberAccount.objects.create(user=user)
+
+
 def lock_account(pk: int) -> MemberAccount:
     """Call inside a transaction, which holds the lock until it ends."""
     return MemberAccount.objects.select_for_update().get(pk=pk)
 
 
 def sum_current_period(account: MemberAccount) -> dict[str, int]:
+    period = account.statement_period
+    if period is None:
+        return dict.fromkeys(TOTAL_CATEGORIES, 0)
     aggregates = {
         field: Sum('amount_cents', filter=Q(category=category))
         for field, category in TOTAL_CATEGORIES.items()
     }
-    totals = account.transactions.in_period(
-        account.statement_period_start, account.statement_period_end,
-    ).aggregate(**aggregates)
+    totals = account.transactions.in_period(*period).aggregate(**aggregates)
     return {field: totals[field] or 0 for field in TOTAL_CATEGORIES}
 
 

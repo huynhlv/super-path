@@ -117,12 +117,12 @@ def _account_issues(values: StatementValues, account: AccountContext) -> list[Is
         issues.append(_issue('error', 'period_overlap', 'period_start', _(
             'Your account already has data for part of this period.')))
     fund, start = values['fund_name'], to_date(values['period_start'])
-    if fund and fund.casefold() != account.fund_name.casefold():
+    if fund and account.fund_name and fund.casefold() != account.fund_name.casefold():
         issues.append(_issue('warning', 'different_fund', 'fund_name', _(
             'Your account is with %(fund)s.') % {'fund': account.fund_name}))
     opening = values['opening_balance_cents']
     if (
-        start and start > account.period_end
+        start and account.period_end and start > account.period_end
         and opening is not None and opening != account.closing_balance_cents
     ):
         issues.append(_issue('warning', 'opening_balance_mismatch', 'opening_balance_cents', _(

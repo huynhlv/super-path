@@ -4,12 +4,21 @@ Responses are from the synthetic demo data, shortened where marked `…`. Money 
 
 ```bash
 B=http://localhost:8000/api/v1
+read -rs DEMO_PASSWORD   # the one given to seed_demo
 T=$(curl -s $B/auth/login/ -H 'Content-Type: application/json' \
-  -d '{"username":"sarah-synthetic","password":"Synthetic-Password-123"}' \
+  -d "{\"username\":\"sarah-synthetic\",\"password\":\"$DEMO_PASSWORD\"}" \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["access"])')
 ```
 
 The access token lasts 15 minutes. The refresh token is only set as an `HttpOnly` cookie.
+
+## Register
+
+`POST /auth/register/` takes the same body as login, for a username that is not taken. It returns `201` with an access token. The new account is empty: `statement_period` is `null` until the first statement is confirmed. Refused values return `400`:
+
+```json
+{"username": ["This username is already taken."]}
+```
 
 ## Account
 

@@ -1,5 +1,6 @@
 import 'server-only'
 import { apiFetch } from '@/lib/api-client'
+import { flattenErrors } from '@/lib/api-errors'
 import type { Locale } from '@/lib/i18n'
 import type { SessionTokens } from '@/lib/session'
 
@@ -12,6 +13,10 @@ const EXPIRY_MARGIN_SECONDS = 30
 export type LoginResult =
   | { ok: true; tokens: SessionTokens }
   | { ok: false; message: string | null }
+
+export type RegisterResult =
+  | { ok: true; tokens: SessionTokens }
+  | { ok: false; fieldErrors: Record<string, string> }
 
 /** POST to a Django auth endpoint, which exchanges refresh tokens as cookies. */
 function post(
@@ -66,6 +71,18 @@ export async function login(
   }
   const body = (await response.json().catch(() => ({}))) as { detail?: string }
   return { ok: false, message: body.detail ?? null }
+}
+
+/** Creates a member and signs them in. Throws when the API is unreachable or fails. */
+export async function register(
+  username: string,
+  password: string,
+  locale: Locale,
+): Promise<RegisterResult> {
+  const response = await post('/auth/register/', { json: { username, password }, locale })
+  if (response.ok) return { ok: true, tokens: await readTokens(response) }
+  if (response.status !== 400) throw new Error(`Registration failed (${response.status})`)
+  return { ok: false, fieldErrors: flattenErrors(await response.json()) }
 }
 
 /** Resolves to null when the session is no longer valid. */

@@ -13,8 +13,9 @@ class Issue(TypedDict):
 
 @dataclass(frozen=True)
 class AccountContext:
+    # Empty and None before the first confirmed statement.
     fund_name: str
-    period_end: date
+    period_end: date | None
     closing_balance_cents: int
     # The reviewed period overlaps a period the account already has.
     period_taken: bool

@@ -1,6 +1,7 @@
 from copy import deepcopy
 from datetime import date, timedelta
 from io import StringIO
+from secrets import token_urlsafe
 from typing import Any
 from unittest.mock import patch
 
@@ -421,7 +422,7 @@ class ConfirmTests(ImportTestCase):
         member.refresh_from_db()
         self.assertEqual(member.password, password)
 
-    @override_settings(DEBUG=True)
+    @override_settings(DEBUG=True, DEMO_PASSWORD=token_urlsafe())
     def test_demo_seed_clears_earlier_imports(self) -> None:
         self.confirm(self.ready())
 

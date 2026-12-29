@@ -15,12 +15,14 @@ from rest_framework_simplejwt.settings import api_settings
 
 from su_auth.entities.tokens import TokenPair
 from su_auth.serializers.login import AccessTokenSerializer, CredentialsSerializer, LoginSerializer
+from su_auth.serializers.register import RegisterSerializer
+from su_auth.services.registration import register_member
 from su_auth.services.sessions import end_session, rotate_session
 from su_auth.validations.origin import check_origin
 
 
-def token_response(tokens: TokenPair) -> Response:
-    response = Response({'access': tokens['access']})
+def token_response(tokens: TokenPair, status: int = 200) -> Response:
+    response = Response({'access': tokens['access']}, status=status)
     response['Cache-Control'] = 'no-store'
     response.set_cookie(
         settings.AUTH_REFRESH_COOKIE_NAME,
@@ -51,6 +53,15 @@ class AuthViewSet(ViewSet):
         serializer = LoginSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         return token_response(serializer.validated_data)
+
+    @extend_schema(request=RegisterSerializer, responses={201: AccessTokenSerializer})
+    @action(detail=False, methods=['post'])
+    def register(self, request: Request) -> Response:
+        """Create a member with an empty account, and sign them in."""
+        check_origin(request, required=False)
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return token_response(register_member(**serializer.validated_data), status=201)
 
     @extend_schema(request=None, responses=AccessTokenSerializer)
     @action(detail=False, methods=['post'])

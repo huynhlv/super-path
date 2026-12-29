@@ -9,6 +9,9 @@ import {
 } from './lib/session'
 import type { SessionTokens } from './lib/session'
 
+// The pages for visitors. Members are sent to their account instead.
+const SIGNED_OUT_PAGES = ['/login', '/register']
+
 /**
  * Renews the session before a page renders, because Server Components cannot
  * set cookies, and sends visitors to the right page. This is not the security
@@ -17,14 +20,14 @@ import type { SessionTokens } from './lib/session'
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const isPageLoad = request.method === 'GET' || request.method === 'HEAD'
-  const onLogin = pathname === '/login'
+  const onSignedOutPage = SIGNED_OUT_PAGES.includes(pathname)
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value
 
   let signedIn = request.cookies.has(ACCESS_COOKIE)
   let renewed: SessionTokens | null = null
   let ended = false
 
-  if (onLogin && isPageLoad && searchParams.has('expired')) {
+  if (pathname === '/login' && isPageLoad && searchParams.has('expired')) {
     // The API rejected an access token that had not expired yet.
     signedIn = false
     ended = true
@@ -50,8 +53,8 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request: { headers: request.headers } })
   // Server actions are POSTs and decide for themselves where to go next.
-  if (isPageLoad && signedIn === onLogin) {
-    const target = onLogin ? '/' : ended ? '/login?expired' : '/login'
+  if (isPageLoad && signedIn === onSignedOutPage) {
+    const target = onSignedOutPage ? '/' : ended ? '/login?expired' : '/login'
     response = NextResponse.redirect(new URL(target, request.url))
   }
 

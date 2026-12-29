@@ -2,6 +2,13 @@
 
 SuperPath is a portfolio project. These are deliberate or known, not surprises.
 
+## Accounts
+
+- Registration asks for no email address, so members cannot reset a forgotten password themselves. A superuser resets it in the Django admin site, which does not end sessions that are already open.
+- Registration is not rate limited, and has no CAPTCHA. The API sees only the web server's address, so a limit per visitor belongs in front of the web app.
+- Registration reveals whether a username is taken.
+- Members cannot change their password or delete their account in the app.
+
 ## Statements
 
 - Only text PDFs with one labelled value and one transaction per line are read, like the samples. There is no OCR, and real funds' layouts are not supported.

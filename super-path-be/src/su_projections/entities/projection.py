@@ -74,6 +74,6 @@ class StartingPoint:
     """Suggested inputs from the member's account, and the rates in use."""
 
     current_balance_cents: int
-    balance_date: date
+    balance_date: date | None
     annual_costs_cents: int
     rules: ProjectionRules

@@ -4,7 +4,7 @@ About five minutes. Everything shown is synthetic, and nothing is financial advi
 
 ## Before you start
 
-In the backend, start PostgreSQL and Redis, then:
+In the backend, start PostgreSQL and Redis, set `DEMO_PASSWORD` in `.env` to a password of your choice, then:
 
 ```bash
 uv run python src/manage.py migrate
@@ -14,11 +14,13 @@ uv run python src/manage.py runserver
 uv run python src/manage.py process_imports   # in a second terminal
 ```
 
-Start the web app with `pnpm dev` and open http://localhost:3003. Every demo user has the password `Synthetic-Password-123`. The PDFs are in the backend's `samples/` folder.
+Start the web app with `pnpm dev` and open http://localhost:3003. Every demo user has the password you chose. The PDFs are in the backend's `samples/` folder.
 
 ## 1. Account (`sarah-synthetic`)
 
-1. Sign in. The balance is $128,750.00 at 30 June 2025.
+To show registration first, choose **Create an account** on the sign-in page. The new account is empty until its first statement is confirmed. Sign out before going on.
+
+1. Sign in as Sarah. The balance is $128,750.00 at 30 June 2025.
 2. Filter the transactions by **Fees**.
 3. Switch the language to Tiếng Việt and back.
 

@@ -27,9 +27,12 @@ TOTALS = (
 def _annual_costs(account: MemberAccount) -> int:
     """Fees and insurance premiums of the current statement period, scaled to a
     year. Transactions record them as negative amounts."""
+    if account.statement_period is None:
+        return 0
+    start, end = account.statement_period
     totals = get_account_totals(account)
     costs = max(0, -(totals['fees_cents'] + totals['insurance_cents']))
-    days = (account.statement_period_end - account.statement_period_start).days + 1
+    days = (end - start).days + 1
     if days <= 0:
         return 0
     return (costs * 365 * 2 + days) // (days * 2)  # Rounds half up.

@@ -2,6 +2,7 @@ import 'server-only'
 import { redirect } from 'next/navigation'
 import { apiFetch } from '@/lib/api-client'
 import type { ApiRequest } from '@/lib/api-client'
+import { flattenErrors } from '@/lib/api-errors'
 import { getI18n } from '@/lib/i18n-server'
 import { getAccessToken } from './access'
 
@@ -62,20 +63,4 @@ async function send<T>(path: string, request: ApiRequest): Promise<ApiResult<T>>
     console.error(`${request.method ?? 'GET'} ${path} failed`, error)
     return { ok: false, status: 0 }
   }
-}
-
-/** Turns the API's nested validation errors into one message per path. */
-function flattenErrors(
-  errors: unknown,
-  path = '',
-  found: Record<string, string> = {},
-): Record<string, string> {
-  if (Array.isArray(errors) && typeof errors[0] === 'string') {
-    found[path] = errors[0]
-  } else if (errors && typeof errors === 'object') {
-    for (const [key, value] of Object.entries(errors)) {
-      flattenErrors(value, path ? `${path}.${key}` : key, found)
-    }
-  }
-  return found
 }

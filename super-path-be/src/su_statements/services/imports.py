@@ -166,7 +166,7 @@ def confirm_import(
     statement = statements.create_statement(account, {name: values[name] for name in SCALAR_FIELDS})  # type: ignore[literal-required]
     transactions.add_transactions(statement, values['transactions'])
     # An older statement adds history without replacing the current balance.
-    if statement.period_end > account.statement_period_end:
+    if account.statement_period_end is None or statement.period_end > account.statement_period_end:
         accounts.show_statement(account, statement)
 
     item.statement = statement
