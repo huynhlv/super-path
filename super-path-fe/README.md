@@ -61,6 +61,10 @@ Fetch in the component that shows the data, and wrap it in `<Suspense>` with a `
 
 Long lists use `src/components/ScrollTable.tsx`: the server renders the first page, and a server action loads the next one with the API's cursor when the member scrolls near the end of the table.
 
+### API types
+
+`src/lib/api-schema.d.ts` is generated from the backend's `docs/openapi.yaml`; do not edit it. After the API changes, run `pnpm generate:api`. CI fails when the file is out of date. Each feature's `types.ts` picks the types it uses and adds only what belongs to its forms.
+
 ## Statement Imports
 
 `/imports` uploads a statement PDF and lists earlier ones. `/imports/<id>` follows one import: it polls while the API's import worker reads the file, then shows the review form, and finally the confirmed values. The worker must be running (see the backend README).

@@ -4,19 +4,21 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { confirmAction, saveReviewAction } from '../actions'
 import { STATEMENT_FIELDS } from '../constants'
-import type { ExtractedValues, ImportIssue, ReviewableImport } from '../types'
+import type { ImportIssue, ReviewableImport } from '../types'
 import { ReviewForm } from './ReviewForm'
 
 vi.mock('../actions', () => ({ confirmAction: vi.fn(), saveReviewAction: vi.fn() }))
 
 const WARNING: ImportIssue = {
   key: 'fund_name:changed',
+  code: 'changed',
   severity: 'warning',
   field: 'fund_name',
   message: 'This is not the fund on your account.',
 }
 const ERROR: ImportIssue = {
   key: 'fees_cents:missing',
+  code: 'missing',
   severity: 'error',
   field: 'fees_cents',
   message: 'Enter this value.',
@@ -33,11 +35,13 @@ const importWith = (changes: Partial<ReviewableImport> = {}): ReviewableImport =
     fields: Object.fromEntries(
       STATEMENT_FIELDS.map(({ name }) => [
         name,
-        { raw: 'as printed', confidence: 'high', warnings: [] },
+        { raw: 'as printed', confidence: 'high', warnings: [], candidates: [] },
       ]),
-    ) as unknown as ExtractedValues['fields'],
+    ),
+    transactions: [],
     unread_rows: [],
   },
+  normalised: null,
   reviewed: {
     fund_name: 'Synthetic Super Fund',
     period_start: '2025-07-01',

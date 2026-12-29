@@ -4,11 +4,11 @@ import { useActionState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Button, SuAlert, SuBrandMark } from '@superpath/ui'
+import type { Me } from '@/lib/api-schema'
 import type { MessageKey } from '@/lib/i18n'
 import { useI18n } from '@/lib/i18n-client'
 import { useLoading } from '@/lib/loading-client'
 import { logoutAction } from '../actions'
-import type { Me } from '../server/me'
 import { LanguageSelect } from './LanguageSelect'
 
 type NavLink = { href: string; label: MessageKey }

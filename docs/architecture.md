@@ -36,6 +36,7 @@ Within the frontend monorepo, application routes and global styling belong in `a
 ## API Contract
 
 - Use versioned REST resources.
+- `super-path-be/docs/openapi.yaml` is the contract. It is generated from the API's code, and the web app's types are generated from it.
 - Public identifier fields are random UUIDs (`uuid`), never primary keys.
 - Money is represented as integer cents or fixed-decimal values, not binary floating-point values.
 - Responses expose stable field names and import status metadata.

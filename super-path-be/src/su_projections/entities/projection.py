@@ -48,8 +48,7 @@ class ProjectionWarning:
 
 @dataclass(frozen=True)
 class ScenarioResult:
-    """The API returns these fields as they are, so renaming one changes the
-    response. `difference_today_cents` is measured from the first scenario."""
+    """`difference_today_cents` is measured from the first scenario."""
 
     name: str
     retirement_age: int

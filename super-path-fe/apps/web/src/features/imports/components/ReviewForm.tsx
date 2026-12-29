@@ -54,6 +54,7 @@ export function ReviewForm({ item }: { item: ReviewableImport }) {
       return [
         {
           key: `format:${path}`,
+          code: 'format',
           severity: 'error',
           field: path,
           message: t('Enter an amount such as 1234.50 or -1234.50.'),

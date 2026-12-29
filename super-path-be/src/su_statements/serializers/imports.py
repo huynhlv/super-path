@@ -1,5 +1,6 @@
 from typing import Any, cast
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from su_accounts.constants.transactions import TransactionCategory
@@ -8,7 +9,7 @@ from su_statements.constants.statement_fields import (
     MAX_BALANCE_CENTS,
     MAX_TRANSACTIONS,
 )
-from su_statements.entities.statement_values import StatementValues
+from su_statements.entities.statement_values import ExtractedValues, StatementValues
 from su_statements.models import StatementImport, StatementImportEvent
 
 
@@ -60,6 +61,34 @@ class ConfirmSerializer(serializers.Serializer[Any]):
         child=serializers.CharField(max_length=100), max_length=4 * MAX_TRANSACTIONS)
 
 
+class FailureSerializer(serializers.Serializer[Any]):
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class IssueSerializer(serializers.Serializer[Any]):
+    key = serializers.CharField()
+    code = serializers.CharField()
+    severity = serializers.ChoiceField(choices=['error', 'warning'])
+    field = serializers.CharField(
+        help_text='A statement field, or a path such as `transactions.3.date`.')
+    message = serializers.CharField()
+
+
+# Stored JSON, which has this shape once an import was read.
+
+
+# It accepts type hints, but its annotation does not say so.
+@extend_schema_field(ExtractedValues | None)  # type: ignore[arg-type]
+class _ExtractedValuesField(serializers.JSONField):
+    pass
+
+
+@extend_schema_field(StatementValuesSerializer(allow_null=True))
+class _StatementValuesField(serializers.JSONField):
+    pass
+
+
 class ImportSummarySerializer(serializers.ModelSerializer[StatementImport]):
     failure = serializers.SerializerMethodField()
 
@@ -69,6 +98,7 @@ class ImportSummarySerializer(serializers.ModelSerializer[StatementImport]):
             'uuid', 'status', 'original_filename', 'created_at', 'failure')
         read_only_fields = fields
 
+    @extend_schema_field(FailureSerializer(allow_null=True))
     def get_failure(self, item: StatementImport) -> dict[str, str] | None:
         if not item.failure_code:
             return None
@@ -89,9 +119,9 @@ class ImportEventSerializer(serializers.ModelSerializer[StatementImportEvent]):
 
 
 class ImportDetailSerializer(ImportSummarySerializer):
-    extracted = serializers.JSONField(source='extracted_values')
-    normalised = serializers.JSONField(source='normalised_values')
-    reviewed = serializers.JSONField(source='reviewed_values')
+    extracted = _ExtractedValuesField(source='extracted_values')
+    normalised = _StatementValuesField(source='normalised_values')
+    reviewed = _StatementValuesField(source='reviewed_values')
     issues = serializers.SerializerMethodField()
     events = ImportEventSerializer(many=True)
 
@@ -102,5 +132,6 @@ class ImportDetailSerializer(ImportSummarySerializer):
         )
         read_only_fields = fields
 
+    @extend_schema_field(IssueSerializer(many=True))
     def get_issues(self, item: StatementImport) -> Any:
         return self.context['issues']

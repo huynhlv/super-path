@@ -1,8 +1,8 @@
 import { Card, CardContent, SuPageHeader } from '@superpath/ui'
 import { getI18n } from '@/lib/i18n-server'
-import type { CalculatorRules } from '../types'
+import type { Rules } from '@/lib/api-schema'
 
-export async function Assumptions({ rules }: { rules: CalculatorRules }) {
+export async function Assumptions({ rules }: { rules: Rules }) {
   const { t, formatDollars } = await getI18n()
   const tax = String(Number(rules.contributions_tax_percent))
 

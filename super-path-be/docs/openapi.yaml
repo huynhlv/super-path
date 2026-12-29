@@ -1,0 +1,1417 @@
+openapi: 3.0.3
+info:
+  title: SuperPath API
+  version: '1'
+  description: Synthetic data only. Not financial advice.
+paths:
+  /api/v1/admin/audit-events/:
+    get:
+      operationId: admin_audit_events_list
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: '`next` or `previous` of another page.'
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditTrailPage'
+          description: ''
+  /api/v1/admin/imports/:
+    get:
+      operationId: admin_imports_list
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: '`next` or `previous` of another page.'
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - all
+          - confirmed
+          - discarded
+          - failed
+          - incomplete
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminImportPage'
+          description: ''
+  /api/v1/admin/imports/{uuid}/:
+    get:
+      operationId: admin_imports_retrieve
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminImportDetail'
+          description: ''
+  /api/v1/admin/imports/overview/:
+    get:
+      operationId: admin_imports_overview_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: 'Open to everyone: the password or the cookie is the credential.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessToken'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: |-
+        Revoke the session, and so every token issued from it. This works
+        after the access token has expired, and is safe to repeat.
+      tags:
+      - auth
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: 'Open to everyone: the password or the cookie is the credential.'
+      tags:
+      - auth
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessToken'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      description: |-
+        What the web app may offer the user. It decides which links to show;
+        every endpoint still checks its own permission.
+      tags:
+      - me
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/member/account/:
+    get:
+      operationId: member_account_retrieve
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberAccount'
+          description: ''
+  /api/v1/member/imports/:
+    get:
+      operationId: member_imports_list
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImportSummary'
+          description: ''
+    post:
+      operationId: member_imports_create
+      tags:
+      - member
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/imports/{uuid}/:
+    get:
+      operationId: member_imports_retrieve
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/imports/{uuid}/confirm/:
+    post:
+      operationId: member_imports_confirm_create
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - member
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Confirm'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/imports/{uuid}/discard/:
+    post:
+      operationId: member_imports_discard_create
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/imports/{uuid}/retry/:
+    post:
+      operationId: member_imports_retry_create
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/imports/{uuid}/review/:
+    put:
+      operationId: member_imports_review_update
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+        required: true
+      tags:
+      - member
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportDetail'
+          description: ''
+  /api/v1/member/projections/compare/:
+    post:
+      operationId: member_projections_compare_create
+      description: Calculate the scenarios. Nothing is saved.
+      tags:
+      - member
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Projection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Projection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Projection'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comparison'
+          description: ''
+  /api/v1/member/projections/starting-point/:
+    get:
+      operationId: member_projections_starting_point_retrieve
+      description: Suggest inputs from the member's account.
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartingPoint'
+          description: ''
+  /api/v1/member/transactions/:
+    get:
+      operationId: member_transactions_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          enum:
+          - employee_contribution
+          - employer_contribution
+          - fee
+          - insurance
+          - investment_earning
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: '`next` or `previous` of another page.'
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - member
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionPage'
+          description: ''
+components:
+  schemas:
+    AccessToken:
+      type: object
+      description: The refresh token is set as a cookie.
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    AccountTotals:
+      type: object
+      properties:
+        employer_contributions_cents:
+          type: integer
+        employee_contributions_cents:
+          type: integer
+        investment_earnings_cents:
+          type: integer
+        fees_cents:
+          type: integer
+        insurance_cents:
+          type: integer
+      required:
+      - employee_contributions_cents
+      - employer_contributions_cents
+      - fees_cents
+      - insurance_cents
+      - investment_earnings_cents
+    AdminImport:
+      type: object
+      description: Leaves out the file name, because members often put their name
+        in it.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        member_reference:
+          type: string
+          format: uuid
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportStatus'
+          readOnly: true
+        failure:
+          allOf:
+          - $ref: '#/components/schemas/Failure'
+          nullable: true
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attempts
+      - created_at
+      - failure
+      - member_reference
+      - status
+      - updated_at
+      - uuid
+    AdminImportDetail:
+      type: object
+      description: Leaves out the file name, because members often put their name
+        in it.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        member_reference:
+          type: string
+          format: uuid
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportStatus'
+          readOnly: true
+        failure:
+          allOf:
+          - $ref: '#/components/schemas/Failure'
+          nullable: true
+          readOnly: true
+        attempts:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        processing_started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        file_stored:
+          type: boolean
+          readOnly: true
+        extraction:
+          type: object
+          description: How well a PDF was read, without anything that was read from
+            it.
+          properties:
+            fields:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  found:
+                    type: boolean
+                  confidence:
+                    enum:
+                    - high
+                    - medium
+                    - low
+                    type: string
+                required:
+                - confidence
+                - found
+                - name
+            transactions:
+              type: integer
+            unread_rows:
+              type: integer
+          required:
+          - fields
+          - transactions
+          - unread_rows
+          nullable: true
+          readOnly: true
+        open_issues:
+          allOf:
+          - $ref: '#/components/schemas/OpenIssues'
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+          nullable: true
+          readOnly: true
+      required:
+      - attempts
+      - created_at
+      - events
+      - extraction
+      - failure
+      - file_stored
+      - member_reference
+      - open_issues
+      - processing_started_at
+      - size_bytes
+      - status
+      - updated_at
+      - uuid
+    AdminImportPage:
+      type: object
+      properties:
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminImport'
+      required:
+      - next
+      - previous
+      - results
+    AuditEvent:
+      type: object
+      properties:
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ImportEventType'
+          readOnly: true
+        label:
+          type: string
+        by_member:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+      required:
+      - by_member
+      - created_at
+      - label
+      - note
+      - type
+    AuditTrail:
+      type: object
+      description: An event in the list for all imports, so it names its import.
+      properties:
+        import_id:
+          type: string
+          format: uuid
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ImportEventType'
+          readOnly: true
+        label:
+          type: string
+        by_member:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+      required:
+      - by_member
+      - created_at
+      - import_id
+      - label
+      - note
+      - type
+    AuditTrailPage:
+      type: object
+      properties:
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditTrail'
+      required:
+      - next
+      - previous
+      - results
+    Comparison:
+      type: object
+      properties:
+        scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScenarioResult'
+      required:
+      - scenarios
+    Confirm:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        acknowledged_warnings:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+          maxItems: 2000
+      required:
+      - acknowledged_warnings
+      - revision
+    Credentials:
+      type: object
+      description: For the API schema only; `LoginSerializer` checks them.
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+    Failure:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+    FailureCount:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        count:
+          type: integer
+      required:
+      - code
+      - count
+      - message
+    ImportDetail:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportStatus'
+          readOnly: true
+        original_filename:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        failure:
+          allOf:
+          - $ref: '#/components/schemas/Failure'
+          nullable: true
+          readOnly: true
+        revision:
+          type: integer
+          readOnly: true
+        extracted:
+          type: object
+          properties:
+            fields:
+              type: object
+              additionalProperties:
+                type: object
+                description: Text exactly as printed. `candidates` holds every different
+                  value found.
+                properties:
+                  raw:
+                    type: string
+                    nullable: true
+                  confidence:
+                    enum:
+                    - high
+                    - medium
+                    - low
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                  candidates:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - candidates
+                - confidence
+                - raw
+                - warnings
+            transactions:
+              type: array
+              items:
+                type: object
+                properties:
+                  raw:
+                    type: string
+                  confidence:
+                    enum:
+                    - high
+                    - medium
+                    - low
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - confidence
+                - raw
+                - warnings
+            unread_rows:
+              type: array
+              items:
+                type: string
+          required:
+          - fields
+          - transactions
+          - unread_rows
+          nullable: true
+        normalised:
+          allOf:
+          - $ref: '#/components/schemas/StatementValues'
+          nullable: true
+        reviewed:
+          allOf:
+          - $ref: '#/components/schemas/StatementValues'
+          nullable: true
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportEvent'
+      required:
+      - created_at
+      - events
+      - extracted
+      - failure
+      - issues
+      - normalised
+      - original_filename
+      - reviewed
+      - revision
+      - status
+      - uuid
+    ImportEvent:
+      type: object
+      properties:
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ImportEventType'
+          readOnly: true
+        label:
+          type: string
+        by_member:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - by_member
+      - created_at
+      - label
+      - type
+    ImportEventType:
+      enum:
+      - uploaded
+      - processing_started
+      - extracted
+      - failed
+      - retried
+      - reviewed
+      - confirmed
+      - discarded
+      type: string
+    ImportStatus:
+      enum:
+      - queued
+      - processing
+      - review_required
+      - confirmed
+      - failed
+      - discarded
+      type: string
+    ImportSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportStatus'
+          readOnly: true
+        original_filename:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        failure:
+          allOf:
+          - $ref: '#/components/schemas/Failure'
+          nullable: true
+          readOnly: true
+      required:
+      - created_at
+      - failure
+      - original_filename
+      - status
+      - uuid
+    Issue:
+      type: object
+      properties:
+        key:
+          type: string
+        code:
+          type: string
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        field:
+          type: string
+          description: A statement field, or a path such as `transactions.3.date`.
+        message:
+          type: string
+      required:
+      - code
+      - field
+      - key
+      - message
+      - severity
+    Me:
+      type: object
+      properties:
+        has_member_account:
+          type: boolean
+        can_monitor_imports:
+          type: boolean
+        can_view_import_audit:
+          type: boolean
+      required:
+      - can_monitor_imports
+      - can_view_import_audit
+      - has_member_account
+    Member:
+      type: object
+      properties:
+        current_age:
+          type: integer
+          maximum: 74
+          minimum: 15
+        current_balance_cents:
+          type: integer
+          maximum: 10000000000
+          minimum: 0
+          format: int64
+        annual_salary_cents:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+        annual_costs_cents:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+        salary_growth_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        inflation_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - annual_costs_cents
+      - annual_salary_cents
+      - current_age
+      - current_balance_cents
+      - inflation_percent
+      - salary_growth_percent
+    MemberAccount:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        fund_name:
+          type: string
+          readOnly: true
+        member_name:
+          type: string
+          readOnly: true
+        statement_period:
+          allOf:
+          - $ref: '#/components/schemas/StatementPeriod'
+          readOnly: true
+        opening_balance_cents:
+          type: integer
+          readOnly: true
+        closing_balance_cents:
+          type: integer
+          readOnly: true
+        totals:
+          allOf:
+          - $ref: '#/components/schemas/AccountTotals'
+          readOnly: true
+      required:
+      - closing_balance_cents
+      - fund_name
+      - member_name
+      - opening_balance_cents
+      - statement_period
+      - totals
+      - uuid
+    OpenIssues:
+      type: object
+      properties:
+        errors:
+          type: integer
+        warnings:
+          type: integer
+      required:
+      - errors
+      - warnings
+    Overview:
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+          description: By status.
+        failures:
+          type: array
+          items:
+            $ref: '#/components/schemas/FailureCount'
+        waiting_since:
+          type: string
+          format: date-time
+          nullable: true
+        worker_delayed:
+          type: boolean
+      required:
+      - counts
+      - failures
+      - waiting_since
+      - worker_delayed
+    Projection:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Scenario'
+      required:
+      - member
+      - scenarios
+    ProjectionTotals:
+      type: object
+      description: Signed by their effect on the balance, so tax and costs are negative.
+      properties:
+        employer_contributions_cents:
+          type: integer
+        salary_sacrifice_cents:
+          type: integer
+        contributions_tax_cents:
+          type: integer
+        costs_cents:
+          type: integer
+        investment_earnings_cents:
+          type: integer
+      required:
+      - contributions_tax_cents
+      - costs_cents
+      - employer_contributions_cents
+      - investment_earnings_cents
+      - salary_sacrifice_cents
+    ProjectionWarning:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+    ProjectionYear:
+      type: object
+      description: Signed by their effect on the balance, so tax and costs are negative.
+      properties:
+        employer_contributions_cents:
+          type: integer
+        salary_sacrifice_cents:
+          type: integer
+        contributions_tax_cents:
+          type: integer
+        costs_cents:
+          type: integer
+        investment_earnings_cents:
+          type: integer
+        age:
+          type: integer
+        opening_balance_cents:
+          type: integer
+        closing_balance_cents:
+          type: integer
+        closing_balance_today_cents:
+          type: integer
+      required:
+      - age
+      - closing_balance_cents
+      - closing_balance_today_cents
+      - contributions_tax_cents
+      - costs_cents
+      - employer_contributions_cents
+      - investment_earnings_cents
+      - opening_balance_cents
+      - salary_sacrifice_cents
+    Review:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        values:
+          $ref: '#/components/schemas/StatementValues'
+      required:
+      - revision
+      - values
+    Rules:
+      type: object
+      properties:
+        financial_year:
+          type: string
+        super_guarantee_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        contributions_tax_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        concessional_cap_cents:
+          type: integer
+        preservation_age:
+          type: integer
+      required:
+      - concessional_cap_cents
+      - contributions_tax_percent
+      - financial_year
+      - preservation_age
+      - super_guarantee_percent
+    Scenario:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+        retirement_age:
+          type: integer
+          maximum: 75
+          minimum: 16
+        employer_rate_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        salary_sacrifice_cents:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+        investment_return_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - employer_rate_percent
+      - investment_return_percent
+      - name
+      - retirement_age
+      - salary_sacrifice_cents
+    ScenarioResult:
+      type: object
+      properties:
+        name:
+          type: string
+        retirement_age:
+          type: integer
+        final_balance_cents:
+          type: integer
+        final_balance_today_cents:
+          type: integer
+        difference_today_cents:
+          type: integer
+          description: Compared with the first scenario.
+        totals:
+          $ref: '#/components/schemas/ProjectionTotals'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectionWarning'
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectionYear'
+      required:
+      - difference_today_cents
+      - final_balance_cents
+      - final_balance_today_cents
+      - name
+      - retirement_age
+      - totals
+      - warnings
+      - years
+    SeverityEnum:
+      enum:
+      - error
+      - warning
+      type: string
+    StartingPoint:
+      type: object
+      properties:
+        current_balance_cents:
+          type: integer
+        balance_date:
+          type: string
+          format: date
+        annual_costs_cents:
+          type: integer
+        rules:
+          $ref: '#/components/schemas/Rules'
+      required:
+      - annual_costs_cents
+      - balance_date
+      - current_balance_cents
+      - rules
+    StatementPeriod:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+      required:
+      - end
+      - start
+    StatementValues:
+      type: object
+      description: |-
+        Types and limits only. An unfinished review may contain nulls; whether it
+        can be confirmed is decided by `validations.statement.find_issues`.
+      properties:
+        fund_name:
+          type: string
+          nullable: true
+          maxLength: 200
+        period_start:
+          type: string
+          format: date
+          nullable: true
+        period_end:
+          type: string
+          format: date
+          nullable: true
+        opening_balance_cents:
+          type: integer
+          maximum: 100000000000
+          minimum: -100000000000
+          format: int64
+          nullable: true
+        closing_balance_cents:
+          type: integer
+          maximum: 100000000000
+          minimum: -100000000000
+          format: int64
+          nullable: true
+        employer_contributions_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+        employee_contributions_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+        investment_earnings_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+        fees_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+        insurance_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransactionValues'
+      required:
+      - closing_balance_cents
+      - employee_contributions_cents
+      - employer_contributions_cents
+      - fees_cents
+      - fund_name
+      - insurance_cents
+      - investment_earnings_cents
+      - opening_balance_cents
+      - period_end
+      - period_start
+      - transactions
+    Transaction:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/TransactionCategory'
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        amount_cents:
+          type: integer
+          readOnly: true
+      required:
+      - amount_cents
+      - category
+      - date
+      - description
+      - uuid
+    TransactionCategory:
+      enum:
+      - employer_contribution
+      - employee_contribution
+      - investment_earning
+      - fee
+      - insurance
+      type: string
+    TransactionPage:
+      type: object
+      properties:
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+      required:
+      - next
+      - previous
+      - results
+    TransactionValues:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          nullable: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/TransactionCategory'
+          nullable: true
+        description:
+          type: string
+          maxLength: 200
+        amount_cents:
+          type: integer
+          maximum: 2000000000
+          minimum: -2000000000
+          nullable: true
+      required:
+      - amount_cents
+      - category
+      - date
+      - description
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -103,3 +103,40 @@ class StartingPointSerializer(serializers.Serializer[Any]):
     balance_date = serializers.DateField()
     annual_costs_cents = serializers.IntegerField()
     rules = RulesSerializer()
+
+
+class ProjectionTotalsSerializer(serializers.Serializer[Any]):
+    """Signed by their effect on the balance, so tax and costs are negative."""
+
+    employer_contributions_cents = serializers.IntegerField()
+    salary_sacrifice_cents = serializers.IntegerField()
+    contributions_tax_cents = serializers.IntegerField()
+    costs_cents = serializers.IntegerField()
+    investment_earnings_cents = serializers.IntegerField()
+
+
+class ProjectionYearSerializer(ProjectionTotalsSerializer):
+    age = serializers.IntegerField()
+    opening_balance_cents = serializers.IntegerField()
+    closing_balance_cents = serializers.IntegerField()
+    closing_balance_today_cents = serializers.IntegerField()
+
+
+class ProjectionWarningSerializer(serializers.Serializer[Any]):
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class ScenarioResultSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    retirement_age = serializers.IntegerField()
+    final_balance_cents = serializers.IntegerField()
+    final_balance_today_cents = serializers.IntegerField()
+    difference_today_cents = serializers.IntegerField(help_text='Compared with the first scenario.')
+    totals = ProjectionTotalsSerializer()
+    warnings = ProjectionWarningSerializer(many=True)
+    years = ProjectionYearSerializer(many=True)
+
+
+class ComparisonSerializer(serializers.Serializer[Any]):
+    scenarios = ScenarioResultSerializer(many=True)

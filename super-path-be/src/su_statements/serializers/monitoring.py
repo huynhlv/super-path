@@ -1,11 +1,29 @@
 from typing import Any
 
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from su_statements.entities.monitoring import ExtractionSummary
 from su_statements.models import StatementImport, StatementImportEvent
 
-from .imports import ImportEventSerializer, ImportSummarySerializer
+from .imports import FailureSerializer, ImportEventSerializer, ImportSummarySerializer
+
+
+class FailureCountSerializer(FailureSerializer):
+    count = serializers.IntegerField()
+
+
+class OverviewSerializer(serializers.Serializer[Any]):
+    counts = serializers.DictField(child=serializers.IntegerField(), help_text='By status.')
+    failures = FailureCountSerializer(many=True)
+    waiting_since = serializers.DateTimeField(allow_null=True)
+    worker_delayed = serializers.BooleanField()
+
+
+class OpenIssuesSerializer(serializers.Serializer[Any]):
+    errors = serializers.IntegerField()  # type: ignore[assignment]
+    warnings = serializers.IntegerField()
 
 
 class AdminImportSerializer(ImportSummarySerializer):
@@ -68,12 +86,15 @@ class AdminImportDetailSerializer(AdminImportSerializer):
     def get_file_stored(self, item: StatementImport) -> bool:
         return bool(item.file)
 
-    def get_extraction(self, item: StatementImport) -> Any:
-        return self.context['extraction']
+    def get_extraction(self, item: StatementImport) -> ExtractionSummary | None:
+        summary: ExtractionSummary | None = self.context['extraction']
+        return summary
 
+    @extend_schema_field(OpenIssuesSerializer)
     def get_open_issues(self, item: StatementImport) -> Any:
         return self.context['open_issues']
 
+    @extend_schema_field(AuditEventSerializer(many=True, allow_null=True))
     def get_events(self, item: StatementImport) -> Any:
         events = self.context['events']
         return None if events is None else AuditEventSerializer(events, many=True).data

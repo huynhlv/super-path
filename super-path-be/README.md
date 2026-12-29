@@ -179,6 +179,16 @@ Estimates for a demonstration with synthetic data, not financial advice.
 - `constants/rules.py` holds the 2026-27 rates. Update it every 1 July.
 - Access needs `view_memberaccount` on the member's account.
 
+## API Schema
+
+[docs/openapi.yaml](docs/openapi.yaml) is the contract the web app's types are generated from. A test fails when it is out of date. After changing a view or serializer, update it and then run `pnpm generate:api` in `super-path-fe`:
+
+```bash
+uv run python src/manage.py spectacular --validate --fail-on-warn --file docs/openapi.yaml
+```
+
+Views state what they accept and return with `extend_schema`.
+
 ## Validation
 
 ```bash

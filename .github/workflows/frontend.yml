@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - 'super-path-fe/**'
+      - 'super-path-be/docs/openapi.yaml'
       - '.github/workflows/frontend.yml'
   pull_request:
     paths:
       - 'super-path-fe/**'
+      - 'super-path-be/docs/openapi.yaml'
       - '.github/workflows/frontend.yml'
 
 jobs:
@@ -27,6 +29,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: super-path-fe/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Check that the API types match the API schema
+        run: pnpm generate:api && git diff --exit-code -- apps/web/src/lib/api-schema.d.ts
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test

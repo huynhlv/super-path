@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -12,6 +13,7 @@ from su_accounts.services.accounts import get_account_totals
 class MemberAccountViewSet(ViewSet):
     permission_classes = [IsAuthenticated, CanViewAccount]
 
+    @extend_schema(responses=MemberAccountSerializer)
     @action(detail=False, methods=['get'])
     def account(self, request: MemberRequest) -> Response:
         account = request.member_account

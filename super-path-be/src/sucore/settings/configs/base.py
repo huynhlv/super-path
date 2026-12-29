@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
     'guardian',
     'su_auth',
     'su_accounts',
@@ -218,6 +219,22 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# The API contract in docs/openapi.yaml. The web app generates its types from it.
+SPECTACULAR_SETTINGS: dict[str, Any] = {
+    'TITLE': 'SuperPath API',
+    'DESCRIPTION': 'Synthetic data only. Not financial advice.',
+    'VERSION': '1',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'ENUM_GENERATE_CHOICE_DESCRIPTION': False,
+    'ENUM_ADD_EXPLICIT_BLANK_NULL_CHOICE': False,
+    'ENUM_NAME_OVERRIDES': {
+        'TransactionCategory': 'su_accounts.constants.transactions.TransactionCategory',
+        'ImportStatus': 'su_statements.constants.imports.ImportStatus',
+        'ImportEventType': 'su_statements.constants.imports.ImportEventType',
+    },
 }
 
 SIMPLE_JWT: dict[str, Any] = {

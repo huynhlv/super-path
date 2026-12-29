@@ -18,6 +18,7 @@ from su_statements.constants.imports import ImportFailureCode, ImportStatus
 from su_statements.constants.monitoring import VIEWS
 from su_statements.constants.permissions import AUDIT
 from su_statements.constants.statement_fields import SCALAR_FIELDS
+from su_statements.entities.monitoring import ExtractionSummary
 from su_statements.models import StatementImport, StatementImportEvent
 from su_statements.repositories import events, imports
 
@@ -56,8 +57,7 @@ def _find(uuid: str) -> StatementImport:
         raise NotFound(_('This import was not found.')) from exc
 
 
-def _extraction_summary(item: StatementImport) -> dict[str, Any] | None:
-    """How well the PDF was read, without anything that was read from it."""
+def _extraction_summary(item: StatementImport) -> ExtractionSummary | None:
     if not item.extracted_values:
         return None
     extracted = item.extracted_values

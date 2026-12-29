@@ -1,6 +1,7 @@
 from typing import Any
 
 from django.contrib.auth.models import User
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from su_accounts.models import MemberAccount
@@ -51,11 +52,13 @@ class MemberAccountSerializer(serializers.ModelSerializer[MemberAccount]):
         user: User = self.context['request'].user
         return user.get_full_name() or user.username
 
+    @extend_schema_field(StatementPeriodSerializer)
     def get_statement_period(self, account: MemberAccount) -> dict[str, Any]:
         return StatementPeriodSerializer({
             'start': account.statement_period_start,
             'end': account.statement_period_end,
         }).data
 
+    @extend_schema_field(AccountTotalsSerializer)
     def get_totals(self, account: MemberAccount) -> dict[str, Any]:
         return AccountTotalsSerializer(self.context['totals']).data
