@@ -10,7 +10,8 @@ from rest_framework.test import APIClient
 from su_accounts.models import MemberAccount, Transaction
 from su_accounts.constants.permissions import VIEW_ACCOUNT
 
-URL = '/api/v1/member/projections/'
+STARTING_POINT = '/api/v1/member/projections/starting-point/'
+COMPARE = '/api/v1/member/projections/compare/'
 INPUTS: dict[str, Any] = {
     'member': {
         'current_age': 40,
@@ -49,7 +50,7 @@ class ProjectionApiTests(TestCase):
         self.inputs = deepcopy(INPUTS)
 
     def calculate(self, **headers: str) -> Any:
-        return self.client.post(URL, self.inputs, format='json', headers=headers)
+        return self.client.post(COMPARE, self.inputs, format='json', headers=headers)
 
     def test_starting_point_comes_from_the_account(self) -> None:
         for category, cents in (('fee', -185_00), ('insurance', -420_00)):
@@ -57,7 +58,7 @@ class ProjectionApiTests(TestCase):
                 account=self.account, date=date(2025, 6, 1), category=category,
                 description='Synthetic', amount_cents=cents)
 
-        data = self.client.get(URL).json()
+        data = self.client.get(STARTING_POINT).json()
 
         self.assertEqual(data['current_balance_cents'], 128_750_00)
         self.assertEqual(data['balance_date'], '2025-06-30')
@@ -152,8 +153,8 @@ class ProjectionApiTests(TestCase):
     def test_access_follows_the_account(self) -> None:
         def statuses(client: APIClient) -> list[int]:
             return [
-                client.get(URL).status_code,
-                client.post(URL, self.inputs, format='json').status_code,
+                client.get(STARTING_POINT).status_code,
+                client.post(COMPARE, self.inputs, format='json').status_code,
             ]
 
         self.assertEqual(statuses(APIClient()), [401, 401])

@@ -1,6 +1,6 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
+from rest_framework.viewsets import ViewSet
 
 from su_accounts.permissions import CanViewAccount
 from su_accounts.requests import MemberRequest
@@ -9,10 +9,10 @@ from su_accounts.services.transactions import get_member_transactions
 from su_accounts.validations.transaction_filters import InvalidTransactionFilter
 
 
-class TransactionListView(APIView):
+class TransactionViewSet(ViewSet):
     permission_classes = [IsAuthenticated, CanViewAccount]
 
-    def get(self, request: MemberRequest) -> Response:
+    def list(self, request: MemberRequest) -> Response:
         try:
             transactions = get_member_transactions(
                 request.member_account,

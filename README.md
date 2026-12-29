@@ -120,7 +120,7 @@ Read-only endpoints under `/api/v1/admin/`, for administrators who diagnose impo
 
 | Endpoint | Purpose | Permission |
 |---|---|---|
-| `GET overview/` | Imports per status, failure reasons, and whether the worker is behind | `monitor_imports` |
+| `GET imports/overview/` | Imports per status, failure reasons, and whether the worker is behind | `monitor_imports` |
 | `GET imports/?view=&page=` | Imports, newest first. `view` is `all`, `failed`, `incomplete`, `confirmed` or `discarded` | `monitor_imports` |
 | `GET imports/{public_id}/` | One import: attempts, failure, how well it was read, open issues, history | `monitor_imports`; the history also needs `view_import_audit` and is otherwise `null` |
 | `GET audit-events/?page=` | History of every import | `view_import_audit` |
@@ -137,8 +137,8 @@ Estimates for a demonstration with synthetic data, not financial advice.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/v1/member/projections/` | Suggested balance and yearly costs from the member's account, and the rates in use |
-| `POST /api/v1/member/projections/` | Calculate and compare 1 to 3 scenarios; nothing is saved |
+| `GET /api/v1/member/projections/starting-point/` | Suggested balance and yearly costs from the member's account, and the rates in use |
+| `POST /api/v1/member/projections/compare/` | Calculate and compare 1 to 3 scenarios; nothing is saved |
 
 ```json
 {
@@ -182,8 +182,8 @@ uv run python src/manage.py test su_accounts su_statements su_projections sucore
 
 - JWT access and refresh authentication
 - Short-lived access tokens and revocable refresh state
-- `POST /api/v1/auth/token/` returns only the access token; the refresh token is set as an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api/v1/auth/`
-- `POST /api/v1/auth/token/refresh/` rotates the cookie; `POST /api/v1/auth/logout/` revokes and clears it. Both require an `Origin` listed in `CORS_ALLOWED_ORIGINS`
+- `POST /api/v1/auth/login/` returns only the access token; the refresh token is set as an `HttpOnly`, `SameSite=Strict` cookie scoped to `/api/v1/auth/`
+- `POST /api/v1/auth/refresh/` rotates the cookie; `POST /api/v1/auth/logout/` revokes and clears it. Both require an `Origin` listed in `CORS_ALLOWED_ORIGINS`
 - Each sign-in is an `AuthSession` whose ID is in both tokens. Logout revokes it, which stops its access tokens immediately
 - Session checks are cached in Redis (`REDIS_URL`) for 60 seconds, and logout updates the cache at once. If Redis is down, checks go to PostgreSQL; if it fails during a logout, a cached session can stay valid for up to 60 seconds
 - Reusing an already rotated refresh token more than 10 seconds later revokes the session

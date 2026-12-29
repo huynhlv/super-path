@@ -1,10 +1,10 @@
-from django.urls import path
+from rest_framework.routers import SimpleRouter
 
-from .views.accounts import MemberAccountView
-from .views.transactions import TransactionListView
+from .views.accounts import MemberAccountViewSet
+from .views.transactions import TransactionViewSet
 
+router = SimpleRouter(use_regex_path=False)
+router.register('', MemberAccountViewSet, basename='member')
+router.register('transactions', TransactionViewSet, basename='transaction')
 
-urlpatterns = [
-    path('account/', MemberAccountView.as_view(), name='member_account'),
-    path('transactions/', TransactionListView.as_view(), name='member_transactions'),
-]
+urlpatterns = router.urls

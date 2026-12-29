@@ -1,15 +1,9 @@
-from django.urls import path
+from rest_framework.routers import SimpleRouter
 
-from .views.monitoring import (
-    AdminAuditView,
-    AdminImportDetailView,
-    AdminImportListView,
-    AdminOverviewView,
-)
+from .views.monitoring import AdminAuditEventViewSet, AdminImportViewSet
 
-urlpatterns = [
-    path('overview/', AdminOverviewView.as_view(), name='admin_overview'),
-    path('imports/', AdminImportListView.as_view(), name='admin_import_list'),
-    path('imports/<str:public_id>/', AdminImportDetailView.as_view(), name='admin_import_detail'),
-    path('audit-events/', AdminAuditView.as_view(), name='admin_audit'),
-]
+router = SimpleRouter(use_regex_path=False)
+router.register('imports', AdminImportViewSet, basename='admin-import')
+router.register('audit-events', AdminAuditEventViewSet, basename='admin-audit-event')
+
+urlpatterns = router.urls

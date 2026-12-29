@@ -17,9 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.http import HttpRequest, JsonResponse
 from django.urls import include, path
+from rest_framework.routers import SimpleRouter
 
-from su_auth.views.auth import LoginView, LogoutView, RefreshView
-from sucore.me_view import MeView
+from sucore.me_view import MeViewSet
+
+router = SimpleRouter(use_regex_path=False)
+router.register('', MeViewSet, basename='user')
 
 
 def health(request: HttpRequest) -> JsonResponse:
@@ -29,12 +32,10 @@ def health(request: HttpRequest) -> JsonResponse:
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/health/', health, name='health'),
-    path('api/v1/auth/token/', LoginView.as_view(), name='token_obtain_pair'),
-    path('api/v1/auth/token/refresh/', RefreshView.as_view(), name='token_refresh'),
-    path('api/v1/auth/logout/', LogoutView.as_view(), name='logout'),
+    path('api/v1/auth/', include('su_auth.urls')),
     path('api/v1/member/', include('su_accounts.urls')),
     path('api/v1/member/imports/', include('su_statements.urls')),
-    path('api/v1/me/', MeView.as_view(), name='me'),
+    path('api/v1/', include(router.urls)),
     path('api/v1/admin/', include('su_statements.admin_urls')),
     path('api/v1/member/projections/', include('su_projections.urls')),
 ]

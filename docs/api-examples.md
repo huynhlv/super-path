@@ -4,7 +4,7 @@ Responses are from the synthetic demo data, shortened where marked `…`. Money 
 
 ```bash
 B=http://localhost:8000/api/v1
-T=$(curl -s $B/auth/token/ -H 'Content-Type: application/json' \
+T=$(curl -s $B/auth/login/ -H 'Content-Type: application/json' \
   -d '{"username":"sarah-synthetic","password":"Synthetic-Password-123"}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["access"])')
 ```
@@ -110,7 +110,7 @@ Send the whole corrected `reviewed` object as `values` to `PUT …/review/`, the
 ## Compare retirement scenarios
 
 ```bash
-curl -s $B/member/projections/ -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{
+curl -s $B/member/projections/compare/ -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{
   "member": {
     "current_age": 40, "current_balance_cents": 12875000, "annual_salary_cents": 10000000,
     "annual_costs_cents": 122003, "salary_growth_percent": "3.00", "inflation_percent": "2.50"

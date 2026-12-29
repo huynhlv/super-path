@@ -40,7 +40,7 @@ class AdminTestCase(ImportTestCase):
 class AdminAccessTests(AdminTestCase):
     def test_each_role_reaches_only_its_endpoints(self) -> None:
         public_id = self.failed_import()
-        monitoring = [f'{ADMIN}overview/', f'{ADMIN}imports/', f'{ADMIN}imports/{public_id}/']
+        monitoring = [f'{ADMIN}imports/overview/', f'{ADMIN}imports/', f'{ADMIN}imports/{public_id}/']
         audit = [f'{ADMIN}audit-events/']
         for client, monitor_status, audit_status in (
             (APIClient(), 401, 401),
@@ -78,7 +78,7 @@ class AdminAccessTests(AdminTestCase):
 
         text = json.dumps([
             self.admin.get(f'{ADMIN}{path}').json()
-            for path in ('overview/', 'imports/', f"imports/{data['public_id']}/", 'audit-events/')
+            for path in ('imports/overview/', 'imports/', f"imports/{data['public_id']}/", 'audit-events/')
         ])
 
         for secret in (
@@ -103,7 +103,7 @@ class AdminMonitoringTests(AdminTestCase):
     def test_a_failure_can_be_diagnosed(self) -> None:
         public_id = self.failed_import()
 
-        overview = self.admin.get(f'{ADMIN}overview/').json()
+        overview = self.admin.get(f'{ADMIN}imports/overview/').json()
         self.assertEqual(overview['counts']['failed'], 1)
         self.assertEqual(
             [(row['code'], row['count']) for row in overview['failures']], [('not_a_statement', 1)])
@@ -162,11 +162,11 @@ class AdminMonitoringTests(AdminTestCase):
 
     def test_a_missing_worker_is_noticed(self) -> None:
         self.upload()
-        self.assertFalse(self.admin.get(f'{ADMIN}overview/').json()['worker_delayed'])
+        self.assertFalse(self.admin.get(f'{ADMIN}imports/overview/').json()['worker_delayed'])
 
         StatementImport.objects.update(updated_at=timezone.now() - timedelta(minutes=6))
 
-        self.assertTrue(self.admin.get(f'{ADMIN}overview/').json()['worker_delayed'])
+        self.assertTrue(self.admin.get(f'{ADMIN}imports/overview/').json()['worker_delayed'])
 
     def test_unknown_imports_are_not_found(self) -> None:
         self.assertEqual(self.admin.get(f'{ADMIN}imports/nothing/').status_code, 404)

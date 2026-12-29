@@ -3,14 +3,14 @@
 Only the short-lived access token is returned in a response body. The refresh
 token is never readable by JavaScript.
 """
-from typing import Any
-
 from django.conf import settings
+from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.viewsets import ViewSet
+from rest_framework_simplejwt.authentication import AUTH_HEADER_TYPES
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.settings import api_settings
-from rest_framework_simplejwt.views import TokenViewBase
 
 from su_auth.entities.tokens import TokenPair
 from su_auth.serializers.login import LoginSerializer
@@ -33,18 +33,25 @@ def token_response(tokens: TokenPair) -> Response:
     return response
 
 
-class LoginView(TokenViewBase):
-    serializer_class = LoginSerializer
+class AuthViewSet(ViewSet):
+    """Open to everyone: the password or the cookie is the credential."""
 
-    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+    authentication_classes = ()
+    permission_classes = ()
+
+    def get_authenticate_header(self, request: Request) -> str:
+        """Without this header, DRF would turn a 401 into a 403."""
+        return f'{AUTH_HEADER_TYPES[0]} realm="api"'
+
+    @action(detail=False, methods=['post'])
+    def login(self, request: Request) -> Response:
         check_origin(request, required=False)
-        serializer = self.get_serializer(data=request.data)
+        serializer = LoginSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         return token_response(serializer.validated_data)
 
-
-class RefreshView(TokenViewBase):
-    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+    @action(detail=False, methods=['post'])
+    def refresh(self, request: Request) -> Response:
         check_origin(request, required=True)
         token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
         if not token:
@@ -56,13 +63,10 @@ class RefreshView(TokenViewBase):
             raise InvalidToken() from exc
         return token_response(tokens)
 
-
-class LogoutView(TokenViewBase):
-    """Revoke the session, and so every token issued from it. The cookie itself
-    is the credential, so this works after the access token has expired, and is
-    safe to repeat."""
-
-    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+    @action(detail=False, methods=['post'])
+    def logout(self, request: Request) -> Response:
+        """Revoke the session, and so every token issued from it. This works
+        after the access token has expired, and is safe to repeat."""
         check_origin(request, required=True)
         token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
         if token:

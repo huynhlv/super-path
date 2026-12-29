@@ -35,7 +35,7 @@ class MemberAccountApiTests(TestCase):
             amount_cents=250000,
         )
         self.client = APIClient()
-        token = self.client.post('/api/v1/auth/token/', {'username': 'sarah-synthetic', 'password': 'Synthetic-Password-123'}).json()['access']
+        token = self.client.post('/api/v1/auth/login/', {'username': 'sarah-synthetic', 'password': 'Synthetic-Password-123'}).json()['access']
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 
     def test_member_can_read_own_account_summary(self) -> None:
@@ -85,7 +85,7 @@ class MemberAccountApiTests(TestCase):
 
     def test_member_with_no_account_gets_empty_account_response(self) -> None:
         other = get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
-        token = self.client.post('/api/v1/auth/token/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
+        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 
@@ -101,7 +101,7 @@ class MemberAccountApiTests(TestCase):
 
     def test_no_account_error_is_translated(self) -> None:
         get_user_model().objects.create_user(username='no-account', password='Synthetic-Password-123')
-        token = self.client.post('/api/v1/auth/token/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
+        token = self.client.post('/api/v1/auth/login/', {'username': 'no-account', 'password': 'Synthetic-Password-123'}).json()['access']
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
 

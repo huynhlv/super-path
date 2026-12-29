@@ -1,19 +1,8 @@
-from django.urls import path
+from rest_framework.routers import SimpleRouter
 
-from .views.imports import (
-    ImportConfirmView,
-    ImportDetailView,
-    ImportDiscardView,
-    ImportListView,
-    ImportRetryView,
-    ImportReviewView,
-)
+from .views.imports import ImportViewSet
 
-urlpatterns = [
-    path('', ImportListView.as_view(), name='import_list'),
-    path('<str:public_id>/', ImportDetailView.as_view(), name='import_detail'),
-    path('<str:public_id>/review/', ImportReviewView.as_view(), name='import_review'),
-    path('<str:public_id>/confirm/', ImportConfirmView.as_view(), name='import_confirm'),
-    path('<str:public_id>/retry/', ImportRetryView.as_view(), name='import_retry'),
-    path('<str:public_id>/discard/', ImportDiscardView.as_view(), name='import_discard'),
-]
+router = SimpleRouter(use_regex_path=False)
+router.register('', ImportViewSet, basename='import')
+
+urlpatterns = router.urls

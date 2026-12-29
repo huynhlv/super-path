@@ -1,7 +1,8 @@
-from django.urls import path
+from rest_framework.routers import SimpleRouter
 
-from .views.projections import ProjectionView
+from .views.projections import ProjectionViewSet
 
-urlpatterns = [
-    path('', ProjectionView.as_view(), name='projections'),
-]
+router = SimpleRouter(use_regex_path=False)
+router.register('', ProjectionViewSet, basename='projection')
+
+urlpatterns = router.urls
