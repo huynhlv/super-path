@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.http import HttpRequest, JsonResponse
 from django.urls import include, path
 
-from sucore.auth_views import LoginView, LogoutView, RefreshView
+from su_auth.views.auth import LoginView, LogoutView, RefreshView
 from sucore.me_view import MeView
 
 

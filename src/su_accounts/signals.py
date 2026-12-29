@@ -4,7 +4,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from .models import MemberAccount
-from .services import grant_owner_access
+from .services.accounts import grant_owner_access
 
 
 @receiver(post_save, sender=MemberAccount)

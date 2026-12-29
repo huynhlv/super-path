@@ -31,19 +31,33 @@ src/
 │   └── asgi.py
 ├── su_auth/            # sessions, sign-in limits, cleanup
 ├── su_accounts/        # accounts, confirmed statements, transactions
-├── su_statements/      # statement imports, up to confirmation
-│   ├── pdf_text.py     # PDF to text, in a separate time-limited process
-│   ├── parser.py       # text to extracted and normalised values
-│   ├── validation.py   # what blocks or warns at confirmation
-│   ├── services.py     # states, permissions, audit, worker steps
-│   ├── admin_*.py      # read-only monitoring for administrators
-│   └── tests/
+├── su_statements/      # statement imports up to confirmation, and their monitoring
 └── su_projections/     # retirement calculator; stores nothing
-    ├── rules.py        # superannuation rates and caps, reviewed every 1 July
-    ├── calculator.py   # the formula, with no Django or database access
-    ├── services.py     # permissions, starting values, comparison, warnings
-    └── tests/
 ```
+
+Every `su_*` app has the same folders. One that is not needed yet is an empty package.
+
+| Folder | Holds |
+|---|---|
+| `constants/` | Fixed values, choices, limits and permission names. Never imports models |
+| `entities/` | Dataclasses and typed dictionaries passed between layers |
+| `managers/` | Querysets with reusable filters, attached to the models |
+| `models/` | One file per model |
+| `repositories/` | Database reads, writes and row locks, built on the managers |
+| `validations/` | Checks that accept or refuse input |
+| `services/` | Business rules, permission checks and transactions. Calls repositories, not `Model.objects` |
+| `serializers/`, `views/` | API input, output and endpoints |
+| `management/commands/`, `migrations/`, `tests/` | As usual in Django |
+
+Only `models/__init__.py` re-exports names; import everything else from its own module. `su_statements/services/pdf_text.py` also runs as a separate process without Django, so the `__init__.py` files above it must stay empty.
+
+Good places to start:
+
+- `su_statements/services/workflow.py`: import states and audit; `imports.py` has the member's actions, `worker.py` the worker's steps
+- `su_statements/services/parser.py`: text to extracted and normalised values
+- `su_statements/validations/statement.py`: what blocks or warns at confirmation
+- `su_projections/services/calculator.py`: the formula, with no Django or database access
+- `su_projections/constants/rules.py`: superannuation rates and caps, reviewed every 1 July
 
 `sucore` owns project configuration and shared infrastructure. `su_accounts` owns account and transaction domain behavior. `su_statements` owns imports and writes to the account only when a member confirms one. Run Django commands through `src/manage.py`.
 
@@ -149,9 +163,9 @@ Estimates for a demonstration with synthetic data, not financial advice.
 ```
 
 - Each scenario returns its final balance, the same in today's dollars, the difference from the first scenario, totals, warnings, and every year. Tax and costs are negative, so each year's opening balance plus its amounts equals its closing balance.
-- The formula and its rounding are described at the top of `calculator.py`. The investment return is meant to be after investment fees and tax on earnings.
+- The formula and its rounding are described at the top of `services/calculator.py`. The investment return is meant to be after investment fees and tax on earnings.
 - Not included: the Age Pension, after-tax contributions, tax on contributions above the concessional cap, Division 293 tax, and changes to the rules. Going over the cap in the first year, or retiring before preservation age, returns a warning.
-- `rules.py` holds the 2026-27 rates. Update it every 1 July.
+- `constants/rules.py` holds the 2026-27 rates. Update it every 1 July.
 - Access needs `view_memberaccount` on the member's account.
 
 ## Validation

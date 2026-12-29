@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from su_statements.parser import parse_day, parse_money, parse_statement
+from su_statements.services.parser import parse_day, parse_money, parse_statement
 
 from .pdfs import CLEAN, UNCLEAR
 

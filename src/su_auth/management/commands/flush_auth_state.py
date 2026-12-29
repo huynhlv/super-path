@@ -3,7 +3,7 @@ from typing import Any
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from su_auth.services import delete_expired_auth_state
+from su_auth.services.cleanup import delete_expired_auth_state
 
 
 class Command(BaseCommand):

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .admin_views import (
+from .views.monitoring import (
     AdminAuditView,
     AdminImportDetailView,
     AdminImportListView,

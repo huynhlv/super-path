@@ -5,7 +5,8 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.tokens import Token
 
-from .services import SESSION_CLAIM, is_session_active
+from .constants.sessions import SESSION_CLAIM
+from .services.sessions import is_session_active
 
 
 class SessionJWTAuthentication(JWTAuthentication):

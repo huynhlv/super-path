@@ -1,6 +1,7 @@
 from django.urls import path
 
-from .views import MemberAccountView, TransactionListView
+from .views.accounts import MemberAccountView
+from .views.transactions import TransactionListView
 
 
 urlpatterns = [

@@ -2,7 +2,8 @@ from dataclasses import replace
 from decimal import Decimal
 from unittest import TestCase
 
-from su_projections.calculator import Member, Scenario, in_todays_dollars, project
+from su_projections.entities.projection import Member, Scenario
+from su_projections.services.calculator import in_todays_dollars, project
 
 MEMBER = Member(
     current_age=40,

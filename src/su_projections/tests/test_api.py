@@ -8,7 +8,7 @@ from guardian.shortcuts import remove_perm
 from rest_framework.test import APIClient
 
 from su_accounts.models import MemberAccount, Transaction
-from su_accounts.services import VIEW_ACCOUNT
+from su_accounts.constants.permissions import VIEW_ACCOUNT
 
 URL = '/api/v1/member/projections/'
 INPUTS: dict[str, Any] = {

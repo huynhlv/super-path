@@ -15,10 +15,10 @@ from guardian.shortcuts import remove_perm
 from rest_framework.test import APIClient
 
 from su_accounts.models import MemberAccount, Statement, Transaction
-from su_accounts.services import CHANGE_ACCOUNT, VIEW_ACCOUNT
-from su_statements import services
+from su_accounts.constants.permissions import CHANGE_ACCOUNT, VIEW_ACCOUNT
 from su_statements.models import StatementImport, StatementImportEvent
-from su_statements.pdf_text import PdfTextError, read_pdf_text
+from su_statements.services import worker
+from su_statements.services.pdf_text import PdfTextError, read_pdf_text
 from sucore.hashids import decode_id
 
 from .pdfs import CLEAN, SAMPLES, UNCLEAR, make_pdf
@@ -203,7 +203,7 @@ class ProcessingTests(ImportTestCase):
         self.assertEqual(caught.exception.code, 'timeout')
 
     def test_failed_import_can_be_retried(self) -> None:
-        with patch.object(services, 'read_pdf_text', side_effect=PdfTextError('timeout')):
+        with patch.object(worker, 'read_pdf_text', side_effect=PdfTextError('timeout')):
             self.assertEqual(self.failure_of(make_pdf(CLEAN)), 'timeout')
         data = self.client.get(URL).json()[0]
 
@@ -218,31 +218,31 @@ class ProcessingTests(ImportTestCase):
 
     def test_unexpected_error_does_not_log_statement_text(self) -> None:
         with (
-            patch.object(services, 'parse_statement', side_effect=ValueError('$139,775.45')),
-            self.assertLogs('su_statements.services') as logs,
+            patch.object(worker, 'parse_statement', side_effect=ValueError('$139,775.45')),
+            self.assertLogs('su_statements.services.worker') as logs,
         ):
             self.assertEqual(self.failure_of(make_pdf(CLEAN)), 'internal')
         self.assertNotIn('139', ''.join(logs.output))
 
     def test_import_of_a_dead_worker_can_be_retried(self) -> None:
         self.upload()
-        claimed = services.claim_next_import()
+        claimed = worker.claim_next_import()
         assert claimed
         StatementImport.objects.update(processing_started_at=timezone.now() - timedelta(hours=1))
 
-        services.fail_stale_imports()
-        services.process_import(claimed)  # The late result is ignored.
+        worker.fail_stale_imports()
+        worker.process_import(claimed)  # The late result is ignored.
 
         item = StatementImport.objects.get()
         self.assertEqual((item.status, item.failure_code), ('failed', 'interrupted'))
 
     def test_discarding_during_processing_wins(self) -> None:
         data = self.upload().json()
-        claimed = services.claim_next_import()
+        claimed = worker.claim_next_import()
         assert claimed
 
         self.assertEqual(self.act(data, 'discard').status_code, 200)
-        services.process_import(claimed)
+        worker.process_import(claimed)
 
         self.assertEqual(StatementImport.objects.get().status, 'discarded')
 

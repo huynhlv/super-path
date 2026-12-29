@@ -9,7 +9,7 @@ from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from su_statements.contract import SCALAR_FIELDS
+from su_statements.constants.statement_fields import SCALAR_FIELDS
 from su_statements.models import StatementImport
 
 from .pdfs import CLEAN, make_pdf

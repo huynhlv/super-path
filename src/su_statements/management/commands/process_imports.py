@@ -5,7 +5,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandParser
 from django.db import OperationalError, close_old_connections
 
-from su_statements.services import claim_next_import, fail_stale_imports, process_import
+from su_statements.services.worker import claim_next_import, fail_stale_imports, process_import
 
 logger = logging.getLogger(__name__)
 

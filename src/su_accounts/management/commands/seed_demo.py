@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 from su_accounts.models import MemberAccount, Transaction
-from su_accounts.services import grant_owner_access
+from su_accounts.services.accounts import grant_owner_access
 
 
 class Command(BaseCommand):

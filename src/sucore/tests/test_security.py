@@ -15,7 +15,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from su_auth.models import AuthSession, LoginAttempt
-from su_auth.session_cache import remember_active
+from su_auth.repositories.session_cache import remember_active
 from sucore.hashids import decode_id, encode_id
 
 if TYPE_CHECKING:
@@ -183,7 +183,7 @@ class JwtAuthenticationTests(TestCase):
         access = self.post('token_refresh').json()['access']
         self.age(BlacklistedToken.objects, 'blacklisted_at', timedelta(minutes=1))
 
-        with self.assertLogs('su_auth.services', 'WARNING'):
+        with self.assertLogs('su_auth.services.sessions', 'WARNING'):
             replay = self.post('token_refresh', client=self.client_with_cookie(old))
 
         self.assertEqual(replay.status_code, 401)
@@ -255,7 +255,7 @@ class JwtAuthenticationTests(TestCase):
         access = self.login().json()['access']
         self.read_account(access)
 
-        with patch('su_auth.services.AuthSession.objects.filter') as query:
+        with patch('su_auth.repositories.auth_sessions.is_active') as query:
             self.assertEqual(self.read_account(access), 404)
 
         query.assert_not_called()
@@ -282,7 +282,7 @@ class JwtAuthenticationTests(TestCase):
             patch.object(cache, 'get', side_effect=down),
             patch.object(cache, 'add', side_effect=down),
             patch.object(cache, 'set', side_effect=down),
-            self.assertLogs('su_auth.session_cache', 'WARNING'),
+            self.assertLogs('su_auth.repositories.session_cache', 'WARNING'),
         ):
             access = self.login().json()['access']
             self.assertEqual(self.read_account(access), 404)

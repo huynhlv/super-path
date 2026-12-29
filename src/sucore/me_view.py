@@ -2,8 +2,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from su_accounts.models import MemberAccount
-from su_statements.admin_services import AUDIT, MONITOR
+from su_accounts.repositories import accounts
+from su_statements.constants.permissions import AUDIT, MONITOR
 from sucore.requests import AuthenticatedRequest
 
 
@@ -15,7 +15,7 @@ class MeView(APIView):
 
     def get(self, request: AuthenticatedRequest) -> Response:
         return Response({
-            'has_member_account': MemberAccount.objects.filter(user=request.user).exists(),
+            'has_member_account': accounts.exists_for_user(request.user),
             'can_monitor_imports': request.user.has_perm(MONITOR),
             'can_view_import_audit': request.user.has_perm(AUDIT),
         })
