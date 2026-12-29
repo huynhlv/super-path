@@ -11,7 +11,7 @@ import type {
   Paged,
 } from '../types'
 
-export const getOverview = cache(() => memberApi<Overview>('/admin/overview/'))
+export const getOverview = cache(() => memberApi<Overview>('/admin/imports/overview/'))
 
 export const listAllImports = cache((view: ImportView, page: number) =>
   memberApi<Paged<AdminImport>>(`/admin/imports/?view=${view}&page=${page}`),

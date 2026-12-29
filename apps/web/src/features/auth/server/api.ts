@@ -63,7 +63,7 @@ export async function login(
   password: string,
   locale: Locale,
 ): Promise<LoginResult> {
-  const response = await post('/auth/token/', { json: { username, password }, locale })
+  const response = await post('/auth/login/', { json: { username, password }, locale })
   if (response.ok) return { ok: true, tokens: await readTokens(response) }
   // 429: too many failed attempts. Like 400 and 401, its message is for the member.
   if (![400, 401, 429].includes(response.status)) {
@@ -75,7 +75,7 @@ export async function login(
 
 /** Resolves to null when the session is no longer valid. */
 export async function refreshSession(refresh: string): Promise<SessionTokens | null> {
-  const response = await post('/auth/token/refresh/', { refresh })
+  const response = await post('/auth/refresh/', { refresh })
   if (response.status === 401) return null
   if (!response.ok) throw new Error(`Session refresh failed (${response.status})`)
   return readTokens(response)
