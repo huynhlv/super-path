@@ -53,6 +53,10 @@ export {
 } from './components/su/su-data-table'
 export { SuEmptyState, type SuEmptyStateProps } from './components/su/su-empty-state'
 export { SuLoading, type SuLoadingProps } from './components/su/su-loading'
+export {
+  SuLoadingOverlay,
+  type SuLoadingOverlayProps,
+} from './components/su/su-loading-overlay'
 export { SuPageHeader, type SuPageHeaderProps } from './components/su/su-page-header'
 export {
   SuStatCard,

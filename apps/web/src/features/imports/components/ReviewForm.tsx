@@ -24,6 +24,7 @@ export function ReviewForm({ item }: { item: ReviewableImport }) {
   const [acknowledged, setAcknowledged] = useState<string[]>([])
   const [message, setMessage] = useState({ tone: 'success' as 'success' | 'error', text: '' })
   const [pending, startTransition] = useTransition()
+  useLoading(pending)
 
   const { values, invalid } = fromDraft(draft)
   const dirty =

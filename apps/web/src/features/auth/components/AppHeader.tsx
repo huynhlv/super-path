@@ -36,6 +36,7 @@ export function AppHeader({ me, loading = false }: { me?: Me; loading?: boolean 
     .filter(({ href }) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href
   const [state, action, pending] = useActionState(logoutAction, { error: '' })
+  useLoading(pending)
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">

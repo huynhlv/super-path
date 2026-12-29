@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { LocaleProvider } from '@/lib/i18n-client'
+import { GlobalLoading } from '@/lib/loading-client'
 import './globals.css'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +21,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     // Browser extensions add attributes to <html> before React hydrates.
     <html lang={locale} suppressHydrationWarning>
       <body>
-        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+        <LocaleProvider locale={locale}>
+          {children}
+          <GlobalLoading />
+        </LocaleProvider>
       </body>
     </html>
   )

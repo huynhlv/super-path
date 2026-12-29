@@ -6,6 +6,7 @@ import { setLocaleAction } from '../actions'
 export function LanguageSelect() {
   const { locale, t } = useI18n()
   const [pending, startTransition] = useTransition()
+  useLoading(pending)
 
   return (
     <div className="flex items-center gap-2">

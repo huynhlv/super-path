@@ -7,6 +7,7 @@ import { MAX_UPLOAD_BYTES } from '../constants'
 export function UploadForm() {
   const { t } = useI18n()
   const [state, action, pending] = useActionState(uploadAction, { error: '' })
+  useLoading(pending)
   const [tooLarge, setTooLarge] = useState(false)
   const error = tooLarge ? t('The file is larger than 5 MB.') : state.error
 

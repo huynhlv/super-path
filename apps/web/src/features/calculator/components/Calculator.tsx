@@ -30,6 +30,7 @@ export function Calculator({ start }: { start: StartingPoint }) {
     scenarios: ScenarioResult[]
   } | null>(null)
   const [pending, startTransition] = useTransition()
+  useLoading(pending)
   const form = useRef<HTMLFormElement>(null)
   const results = useRef<HTMLElement>(null)
 

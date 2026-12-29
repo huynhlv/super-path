@@ -15,6 +15,7 @@ export function ImportActions({ publicId, status }: ImportActionsProps) {
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
+  useLoading(pending)
 
   if (status === 'confirmed' || status === 'discarded') return null
 

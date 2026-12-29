@@ -7,6 +7,7 @@ export function LoadError({ message }: { message: string }) {
   const { t } = useI18n()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
+  useLoading(pending)
 
   return (
     <SuAlert

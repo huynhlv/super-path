@@ -41,6 +41,7 @@ declare global {
   const SuDataTable: typeof import('@superpath/ui').SuDataTable
   const SuEmptyState: typeof import('@superpath/ui').SuEmptyState
   const SuLoading: typeof import('@superpath/ui').SuLoading
+  const SuLoadingOverlay: typeof import('@superpath/ui').SuLoadingOverlay
   const SuPageHeader: typeof import('@superpath/ui').SuPageHeader
   const SuStatCard: typeof import('@superpath/ui').SuStatCard
   const Table: typeof import('@superpath/ui').Table
@@ -56,6 +57,9 @@ declare global {
   const useI18n: typeof import('@/lib/i18n-client').useI18n
   const getI18n: typeof import('@/lib/i18n-server').getI18n
   const LOCALE_OPTIONS: typeof import('@/lib/i18n').LOCALE_OPTIONS
+
+  // The loading screen, for client components that wait for a server action
+  const useLoading: typeof import('@/lib/loading-client').useLoading
 
   // Types
   type Locale = import('@/lib/i18n').Locale

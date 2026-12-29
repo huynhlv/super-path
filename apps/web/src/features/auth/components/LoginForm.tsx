@@ -9,6 +9,7 @@ export function LoginForm({ notice }: { notice?: string }) {
     error: '',
     username: '',
   })
+  useLoading(pending)
   const error = state.error || notice
 
   return (
