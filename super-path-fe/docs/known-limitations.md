@@ -1,0 +1,33 @@
+# Known limitations
+
+SuperPath is a portfolio project. These are deliberate or known, not surprises.
+
+## Statements
+
+- Only text PDFs with one labelled value and one transaction per line are read, like the samples. There is no OCR, and real funds' layouts are not supported.
+- Uploads are not scanned for malware. They are parsed in a separate, time-limited process and never served.
+- A confirmed statement cannot be corrected or removed in the app.
+
+## Calculator
+
+- One constant return each year, with no market ups and downs.
+- The Age Pension, after-tax contributions, Division 293 tax, and tax on contributions above the cap are not included.
+- The 2026-27 rates are in the code and must be updated every 1 July.
+- Scenarios are not saved.
+
+## Administration
+
+- Read-only. Roles are assigned in the Django admin site, which is not limited in the way these pages are: a superuser there can read all data.
+- Looking at an import is not itself recorded in the audit history.
+- Audit events cannot be changed through the application, but the database does not prevent it.
+
+## Identifiers
+
+- Every public identifier is a random UUID. Primary keys are still integers, and are never exposed.
+
+## Quality
+
+- Automated frontend tests cover data conversion, sessions and API handling, not rendered components. The screens were checked by hand in Chrome only, with Lighthouse and at 390 px wide; no screen reader was used.
+- Dark mode colours exist, but nothing switches them on.
+- Sharing renewed sessions between several web servers needs sticky sessions or a shared store.
+- There is no deployment configuration. Docker Compose only runs PostgreSQL and Redis.
