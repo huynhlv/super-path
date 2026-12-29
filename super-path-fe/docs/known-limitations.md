@@ -27,7 +27,7 @@ SuperPath is a portfolio project. These are deliberate or known, not surprises.
 
 ## Quality
 
-- Automated frontend tests cover data conversion, sessions and API handling, not rendered components. The screens were checked by hand in Chrome only, with Lighthouse and at 390 px wide; no screen reader was used.
+- Automated frontend tests cover data conversion, sessions, API handling, and the review and calculator forms. The other screens were checked by hand in Chrome only, with Lighthouse and at 390 px wide; no screen reader was used.
 - Dark mode colours exist, but nothing switches them on.
 - Sharing renewed sessions between several web servers needs sticky sessions or a shared store.
 - There is no deployment configuration. Docker Compose only runs PostgreSQL and Redis.

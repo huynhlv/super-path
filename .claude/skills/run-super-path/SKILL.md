@@ -99,7 +99,7 @@ print(get_account_totals(find_by_user(get_user_model().objects.get(username='sar
 (cd super-path-fe && pnpm typecheck && pnpm lint && pnpm test && pnpm build)
 ```
 
-Frontend tests cover session handling only; use the driver for UI behaviour.
+Frontend tests render the review and calculator forms only; use the driver for other UI behaviour.
 
 ## Gotchas
 
