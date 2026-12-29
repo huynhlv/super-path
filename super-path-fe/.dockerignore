@@ -4,3 +4,4 @@
 **/.env*
 **/*.tsbuildinfo
 docs
+**/test-results
